@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>职场状态深度诊断 · 你在硬扛消耗还是稳步蓄力？</title>
+<style>
+  :root {
+    --bg: #F6F4F0;
+    --card: #FFFFFF;
+    --primary: #2D3A3A;
+    --accent: #4A7C59;
+    --accent-soft: #EBF2ED;
+    --warn: #C85A32;
+    --warn-soft: #FDF0EB;
+    --text-main: #222525;
+    --text-sub: #6B7272;
+    --border: #E6E2DA;
+    --radius: 18px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg);
+    color: var(--text-main);
+    line-height: 1.6;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: 0 12px 36px rgba(34, 37, 37, 0.06);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 82vh;
+    position: relative;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    padding: 28px 22px;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 顶部徽章 */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 99px;
+    width: fit-content;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--primary);
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+  }
+
+  .highlight-mark {
+    background: linear-gradient(transparent 58%, #D8E8DC 58%);
+    padding: 0 3px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--text-sub);
+    margin-bottom: 22px;
+  }
+
+  .feature-box {
+    background: #FAF9F6;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-main);
+    margin-bottom: 10px;
+  }
+
+  .feature-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .feature-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .input-group {
+    margin-bottom: 18px;
+  }
+
+  .input-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    background: #FAF9F6;
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .text-input:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s;
+    margin-top: auto;
+  }
+
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  /* 答题页 */
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+  }
+
+  .dim-tag {
+    background: #F0EFEA;
+    color: var(--primary);
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #ECE9E2;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .question-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.45;
+    margin-bottom: 22px;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .option-card {
+    padding: 15px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    background: #FAF9F6;
+    font-size: 14px;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .option-card:hover {
+    border-color: #B8C4BC;
+  }
+
+  .option-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .option-letter {
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  .btn-text {
+    background: none;
+    border: none;
+    color: var(--text-sub);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 4px;
+  }
+
+  /* Loading 仪式感页 */
+  .loading-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--accent-soft);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin-bottom: 22px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loading-step {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+
+  .loading-sub {
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+
+  /* 报告结果页 */
+  .report-screen {
+    padding: 20px 18px 28px;
+  }
+
+  .poster-card {
+    background: #FAF8F4;
+    border: 1px solid #E5E0D5;
+    border-radius: 20px;
+    padding: 22px 18px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .poster-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed #DCD6C8;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .poster-brand {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-sub);
+  }
+
+  .poster-date {
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+
+  .tier-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--warn-soft);
+    color: var(--warn);
+    margin-bottom: 8px;
+  }
+
+  .tier-pill.good {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .report-headline {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+
+  .score-strip {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .score-big {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1;
+  }
+
+  .score-total {
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+
+  .radar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 12px;
+    border: 1px solid #ECE8DF;
+    margin-bottom: 16px;
+  }
+
+  .radar-summary {
+    font-size: 12.5px;
+    color: var(--primary);
+    font-weight: 600;
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .section-block {
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .insight-card {
+    background: #FFFFFF;
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 0 10px 10px 0;
+    font-size: 13px;
+    color: #333737;
+    margin-bottom: 8px;
+    line-height: 1.55;
+  }
+
+  .salary-box {
+    background: var(--warn-soft);
+    color: #7A3219;
+    padding: 11px 13px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .action-item {
+    background: #FFFFFF;
+    border: 1px solid #ECE8DF;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+
+  .action-tag {
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .quote-footer {
+    border-top: 1px dashed #DCD6C8;
+    padding-top: 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .api-config-bar {
+    font-size: 11px;
+    color: var(--text-sub);
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  .api-config-bar a {
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* 弹窗设置 API */
+  .modal-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 99;
+  }
+  .modal-mask.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px;
+    width: 100%;
+    max-width: 380px;
+  }
+  .modal-box h3 { font-size: 16px; margin-bottom: 8px; }
+  .modal-box p { font-size: 12px; color: var(--text-sub); margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 1. 封面引导页 -->
+  <div id="screen-intro" class="screen active">
+    <div class="badge">职场能量与性价比深度诊断 · 15题版</div>
+    <h1>你现在的职场状态，是在<span class="highlight-mark">硬扛消耗</span>还是<span class="highlight-mark">稳步蓄力</span>？</h1>
+    <p class="subtitle">不灌鸡汤、不画大饼。用 15 道真实职场切片，帮你算清隐形成本、情绪内耗与成长复利这笔账。</p>
+
+    <div class="feature-box">
+      <div class="feature-item">
+        <div class="feature-dot">1</div>
+        <div><strong>四维量化算法</strong>：从时间回报、情绪磨损、成长复利、生活掌控四个维度精准建模。</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot">2</div>
+        <div><strong>AI 定制深度解读</strong>：结合你勾选的具体痛点场景，生成千人千面的专属诊断书。</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot">3</div>
+        <div><strong>可执行止损清单</strong>：给出本周即可落地的微行动，帮你拿回选择权。</div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label">可选补充：你的当前状态标签（让 AI 分析更贴合你）</label>
+      <input type="text" id="user-context" class="text-input" placeholder="例如：27岁 / 运营 / 工作3年 / 每天通勤2小时" />
+    </div>
+
+    <button class="btn-primary" onclick="startQuiz()">开始测评（约 2 分钟）</button>
+    <div class="api-config-bar">
+      当前模式：<span id="mode-label">智能本地引擎（支持无缝切换真实大模型 API）</span> · <a onclick="openApiModal()">配置 API Key</a>
+    </div>
+  </div>
+
+  <!-- 2. 15题交互答题页 -->
+  <div id="screen-quiz" class="screen">
+    <div class="progress-header">
+      <span class="dim-tag" id="q-dim">维度一 · 时间回报</span>
+      <span id="q-counter">1 / 15</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="question-title" id="q-title">题目加载中...</div>
+    <div class="options-list" id="options-list"></div>
+
+    <div class="nav-row">
+      <button class="btn-text" id="btn-prev" onclick="prevQuestion()">← 上一题</button>
+      <span style="font-size:12px;color:#9AA0A0;">点击选项自动进入下一题</span>
+    </div>
+  </div>
+
+  <!-- 3. AI 演算加载页 -->
+  <div id="screen-loading" class="screen">
+    <div class="loading-center">
+      <div class="spinner"></div>
+      <div class="loading-step" id="loading-step">正在核算你的隐形加班与真实时薪账...</div>
+      <div class="loading-sub" id="loading-sub">固定四维评分模型计算中 (1/3)</div>
+    </div>
+  </div>
+
+  <!-- 4. 个性化诊断报告页 -->
+  <div id="screen-report" class="screen report-screen">
+    <div class="poster-card" id="poster-capture">
+      <div class="poster-header">
+        <span class="poster-brand">CAREER ENERGY AUDIT · 职场诊断书</span>
+        <span class="poster-date" id="report-date">2026.12</span>
+      </div>
+
+      <div class="tier-pill" id="report-tier">高耗低产型 · 能量赤字区</div>
+      <div class="report-headline" id="report-headline">拿着卖白菜的钱，操着卖白粉的心</div>
+
+      <div class="score-strip">
+        <span class="score-big" id="report-score">28</span>
+        <span class="score-total">/ 60 分（健康基准线：42分）</span>
+      </div>
+
+      <div class="radar-wrap">
+        <canvas id="radar-canvas" width="260" height="210"></canvas>
+        <div class="radar-summary" id="radar-summary">时间回报与情绪边界严重失衡，急需止损。</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">🔍 专属痛点深度剖析</div>
+        <div id="insights-container"></div>
+      </div>
+
+      <div class="salary-box" id="salary-truth">
+        💸 真实性价比真相：把隐形待命算进去，你的时薪正在被大幅稀释。
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">🧭 你的阶段行动处方</div>
+        <div class="action-grid">
+          <div class="action-item">
+            <span class="action-tag">⚡ 本周微行动</span>
+            <span id="action-week">今晚下班后关闭非紧急工作群提醒 2 小时。</span>
+          </div>
+          <div class="action-item">
+            <span class="action-tag">🎯 未来 30 天破局点</span>
+            <span id="action-month">更新简历并约聊 2 位同行业朋友，评估外部水位。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="quote-footer" id="share-quote">“工作只是谋生手段，别拿生命力去补贴一份不划算的班。”</div>
+    </div>
+
+    <button class="btn-primary" onclick="downloadPoster()">保存诊断海报长图（适合晒单分享）</button>
+    <button class="btn-secondary" onclick="restartQuiz()">重新测评</button>
+  </div>
+</div>
+
+<!-- API 配置弹窗 -->
+<div class="modal-mask" id="api-modal">
+  <div class="modal-box">
+    <h3>接入大模型 API（可选）</h3>
+    <p>兼容 OpenAI 格式接口（如 DeepSeek、通义千问、豆包等）。留空则默认使用内置高拟真个性化合成引擎。</p>
+    <div class="input-group">
+      <label class="input-label">API Endpoint (URL)</label>
+      <input type="text" id="api-url" class="text-input" value="https://api.deepseek.com/chat/completions" />
+    </div>
+    <div class="input-group">
+      <label class="input-label">API Key</label>
+      <input type="password" id="api-key" class="text-input" placeholder="sk-..." />
+    </div>
+    <div class="input-group">
+      <label class="input-label">Model 名称</label>
+      <input type="text" id="api-model" class="text-input" value="deepseek-chat" />
+    </div>
+    <button class="btn-primary" onclick="saveApiConfig()">保存配置</button>
+    <button class="btn-secondary" onclick="closeApiModal()">取消</button>
+  </div>
+</div>
+
+<script>
+// ==================== 1. 15道分维度专业题库 ====================
+// 四个维度：
+// pay: 时间与回报性价比 (4题, 满分16)
+// emotion: 心理边界与情绪磨损 (4题, 满分16)
+// growth: 成长复利与不可替代性 (4题, 满分16)
+// life: 生命力与生活掌控感 (3题, 满分12)
+// 总计 15 题，每题 1~4 分，总分 15 ~ 60 分
+
+const QUESTIONS = [
+  // 维度一：时间与回报性价比 (pay)
+  {
+    dim: "pay",
+    dimName: "维度一 · 时间回报",
+    title: "1. 如果把每天的“通勤 + 加班 + 隐形待命时间”全算进去，你觉得真实时薪如何？",
+    options: [
+      { text: "非常划算，时间和收入完全匹配，甚至超出预期", score: 4, tag: "时薪回报优渥" },
+      { text: "中规中矩，在同行业同城市里算合理水平", score: 3, tag: "时薪基本合理" },
+      { text: "偏低，全靠拉长工时和加班补贴在硬撑总收入", score: 2, tag: "靠工时硬撑收入" },
+      { text: "低到离谱，算完隐形成本只想立刻打开招聘软件", score: 1, tag: "真实时薪严重缩水" }
+    ]
+  },
+  {
+    dim: "pay",
+    dimName: "维度一 · 时间回报",
+    title: "2. 面对临时加塞的任务或突发加班，你获得的回报通常是？",
+    options: [
+      { text: "明确的加班费、调休，或直接体现在绩效奖金里", score: 4, tag: "付出有明确兑现" },
+      { text: "口头表扬为主，偶尔在年底调薪时能看到一点影子", score: 3, tag: "回报兑现周期长" },
+      { text: "被当成理所当然，干得多反而容易背更多锅", score: 2, tag: "多劳多背锅" },
+      { text: "只有画不完的大饼，甚至还要倒贴打车费和情绪成本", score: 1, tag: "纯靠画饼白嫖精力" }
+    ]
+  },
+  {
+    dim: "pay",
+    dimName: "维度一 · 时间回报",
+    title: "3. 你目前的薪资水平，在覆盖完房租、通勤与基本生活开销后，结余感如何？",
+    options: [
+      { text: "每月有可观结余，能支撑储蓄、投资或提升生活品质", score: 4, tag: "财务安全垫充足" },
+      { text: "略有结余，虽然大钱攒得慢，但日常消费不焦虑", score: 3, tag: "收支基本平衡" },
+      { text: "几乎月光，感觉自己只是替房东和外卖平台打工", score: 2, tag: "陷入低结余循环" },
+      { text: "入不敷出或全靠透支健康换钱，离职底气严重不足", score: 1, tag: "经济与精力双重吃紧" }
+    ]
+  },
+  {
+    dim: "pay",
+    dimName: "维度一 · 时间回报",
+    title: "4. 对比同龄人或同岗位市场行情，你对当前“付出-回报比”的直观感受是？",
+    options: [
+      { text: "处于行业中上游，性价比在朋友圈里算很能打的", score: 4, tag: "市场竞争力在线" },
+      { text: "不好不坏，属于“比上不足、比下有余”的稳妥区", score: 3, tag: "处于行业平均水位" },
+      { text: "明显低于市场平均线，干着两份活拿着一份钱", score: 2, tag: "一人干两份活" },
+      { text: "严重倒挂，每次看到同行薪资都觉得自己在做慈善", score: 1, tag: "薪资与负荷严重倒挂" }
+    ]
+  },
+
+  // 维度二：心理边界与情绪磨损 (emotion)
+  {
+    dim: "emotion",
+    dimName: "维度二 · 情绪边界",
+    title: "5. 下班关掉电脑或走出公司大门后，你通常多久能真正切换到生活状态？",
+    options: [
+      { text: "10 分钟内彻底切换，下班后绝不让工作占脑子", score: 4, tag: "下班切换干脆" },
+      { text: "需要刷 1～2 小时手机放空才能把紧绷感缓过来", score: 3, tag: "需要较长缓冲期" },
+      { text: "脑子里还在反复复盘白天的事，睡前也容易焦虑", score: 2, tag: "睡前仍在精神内耗" },
+      { text: "几乎没有“下班感”，随时怕微信响、根本不敢关静音", score: 1, tag: "24小时隐形待命" }
+    ]
+  },
+  {
+    dim: "emotion",
+    dimName: "维度二 · 情绪边界",
+    title: "6. 每到周日下午 5 点左右，想到周一要上班时的第一反应是？",
+    options: [
+      { text: "很平静，甚至对下周要推进的某件事有点期待", score: 4, tag: "对工作保持松弛感" },
+      { text: "有一点懒散不想动，但收拾一下心情就能接受", score: 3, tag: "轻微周一综合征" },
+      { text: "明显情绪低落，开始抗拒看手机消息和工作日历", score: 2, tag: "周日傍晚明显抗拒" },
+      { text: "生理性心慌、胸闷烦躁，恨不得时间永远停在周日", score: 1, tag: "周日下午生理性心慌" }
+    ]
+  },
+  {
+    dim: "emotion",
+    dimName: "维度二 · 情绪边界",
+    title: "7. 在日常工作中，最消耗你精力的部分是什么？",
+    options: [
+      { text: "攻克具体的业务难题，解决完之后很有掌控感", score: 4, tag: "消耗在核心业务上" },
+      { text: "常规执行任务，虽然有点琐碎但权责边界清晰", score: 3, tag: "常规事务性忙碌" },
+      { text: "跨部门扯皮、反复对齐颗粒度、揣摩领导真实心思", score: 2, tag: "跨部门扯皮内耗" },
+      { text: "毫无意义的表格汇报、形式主义与无端情绪打压", score: 1, tag: "形式主义与情绪打压" }
+    ]
+  },
+  {
+    dim: "emotion",
+    dimName: "维度二 · 情绪边界",
+    title: "8. 面对不合理的需求或超出职责范围的甩锅，你现在的处境是？",
+    options: [
+      { text: "有底气直接沟通边界，团队沟通就事论事不内耗", score: 4, tag: "职场边界清晰" },
+      { text: "虽然偶尔委屈，但能通过技巧化解大部分无理要求", score: 3, tag: "具备一定防御机制" },
+      { text: "经常被迫兜底，为了维持表面和谐只能自己默默消化", score: 2, tag: "习惯性被迫兜底" },
+      { text: "长期处于高压顺从状态，觉得反抗也没用只能硬扛", score: 1, tag: "长期被动硬扛委屈" }
+    ]
+  },
+
+  // 维度三：成长复利与不可替代性 (growth)
+  {
+    dim: "growth",
+    dimName: "维度三 · 成长复利",
+    title: "9. 过去 30 天里，你在工作中有过“这件事做得真漂亮”的时刻吗？",
+    options: [
+      { text: "有好几次，能明显感觉到正向反馈和自身价值", score: 4, tag: "高频获得正向反馈" },
+      { text: "偶尔有一次，大部分时间属于按部就班推进", score: 3, tag: "偶有成就感" },
+      { text: "几乎没有，每天都在应付琐碎杂事或临时救火", score: 2, tag: "陷入琐碎救火循环" },
+      { text: "完全没有，只觉得自己在机械重复或充当工具人", score: 1, tag: "沦为机械工具人" }
+    ]
+  },
+  {
+    dim: "growth",
+    dimName: "维度三 · 成长复利",
+    title: "10. 除了每月发到卡里的工资，这份工作目前还能给你提供什么？",
+    options: [
+      { text: "可迁移的硬核技能 + 靠谱的人脉资源与平台背书", score: 4, tag: "具备多重隐性资产" },
+      { text: "相对稳定的作息，能支持我发展副业或个人爱好", score: 3, tag: "提供时间与稳定支撑" },
+      { text: "只有一份勉强糊口的薪水，其他增量几乎为零", score: 2, tag: "除工资外零增量" },
+      { text: "啥也没留下，反而增加了体检报告异常和情绪问题", score: 1, tag: "负资产式消耗健康" }
+    ]
+  },
+  {
+    dim: "growth",
+    dimName: "维度三 · 成长复利",
+    title: "11. 回顾最近半年，你对自己的专业能力或行业眼界有什么感觉？",
+    options: [
+      { text: "明显感觉自己在往上走，解决复杂问题的底气更足了", score: 4, tag: "能力曲线持续向上" },
+      { text: "稳步微调，虽然节奏不快但一直保持学习没掉队", score: 3, tag: "保持稳步微进" },
+      { text: "原地踏步，每天用的全是两年前的老经验和老套路", score: 2, tag: "吃老本原地踏步" },
+      { text: "感觉自己在退化，离开这家公司甚至不知道能干嘛", score: 1, tag: "长期重复导致技能退化" }
+    ]
+  },
+  {
+    dim: "growth",
+    dimName: "维度三 · 成长复利",
+    title: "12. 如果明天公司突然业务调整，你觉得自己重新找到满意工作的难度是？",
+    options: [
+      { text: "心里有底，手里有代表作和核心技能，随时能体面转身", score: 4, tag: "随时具备转身底气" },
+      { text: "花 1～2 个月认真准备和面试，大概率能找到平替岗位", score: 3, tag: "具备基本抗风险力" },
+      { text: "非常焦虑，发现简历上写不出什么拿得出手的亮眼成果", score: 2, tag: "简历缺乏硬核亮点" },
+      { text: "极度恐慌，感觉已经被当前环境温水煮青蛙锁死了", score: 1, tag: "陷入温水煮青蛙困局" }
+    ]
+  },
+
+  // 维度四：生命力与生活掌控感 (life)
+  {
+    dim: "life",
+    dimName: "维度四 · 生命力",
+    title: "13. 假设明天突然给你放 3 天带薪假，你最真实的第一反应是想做什么？",
+    options: [
+      { text: "出去短途旅行、看展或约好朋友吃顿大餐享受生活", score: 4, tag: "对生活保持热忱" },
+      { text: "在家整理房间、做顿好饭、把想看的书和电影补完", score: 3, tag: "享受慢节奏独处" },
+      { text: "啥也不想干，拉上窗帘昏天黑地补觉整整两天", score: 2, tag: "身体处于深度亏空" },
+      { text: "放假也不敢彻底断网，怕回来堆积更多烂摊子", score: 1, tag: "连休假都无法松弛" }
+    ]
+  },
+  {
+    dim: "life",
+    dimName: "维度四 · 生命力",
+    title: "14. 最近一个月，你在工作之外还保留着属于自己的热爱或社交吗？",
+    options: [
+      { text: "有固定的运动、爱好或社交圈，生活丰富且有活力", score: 4, tag: "拥有独立精神自留地" },
+      { text: "偶尔会抽空聚会或运动，生活节奏基本在掌控中", score: 3, tag: "生活与工作尚能兼顾" },
+      { text: "业余爱好基本荒废，朋友约见面也总是改期或推脱", score: 2, tag: "个人生活被大幅挤压" },
+      { text: "对什么都提不起兴趣，下班只想瘫着刷短视频麻痹自己", score: 1, tag: "多巴胺枯竭与生活失焦" }
+    ]
+  },
+  {
+    dim: "life",
+    dimName: "维度四 · 生命力",
+    title: "15. 诚实问自己：如果再按现在的状态继续干两年，你会期待那样的自己吗？",
+    options: [
+      { text: "挺期待的，现在的积累正把我带向想要的生活状态", score: 4, tag: "当前路径符合长期期待" },
+      { text: "可以接受，虽然不算完美，但作为过渡阶段很稳妥", score: 3, tag: "可接受的阶段性过渡" },
+      { text: "有点抗拒，总觉得哪里不对劲，却又不知道从何改变", score: 2, tag: "对现状产生明显动摇" },
+      { text: "绝对不要，一想到还要这样过两年就觉得窒息", score: 1, tag: "对未来两年感到窒息" }
+    ]
+  }
+];
+
+// ==================== 2. 状态管理与导航 ====================
+let currentIdx = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let apiConfig = {
+  url: localStorage.getItem("custom_api_url") || "https://api.deepseek.com/chat/completions",
+  key: localStorage.getItem("custom_api_key") || "",
+  model: localStorage.getItem("custom_api_model") || "deepseek-chat"
+};
+
+function updateModeLabel() {
+  const el = document.getElementById("mode-label");
+  if (apiConfig.key && apiConfig.key.trim().length > 5) {
+    el.textContent = `已连接大模型 (${apiConfig.model})`;
+    el.style.color = "#4A7C59";
+    el.style.fontWeight = "600";
+  } else {
+    el.textContent = "智能高拟真合成引擎（可配置外部大模型 API）";
+  }
+}
+updateModeLabel();
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function openApiModal() {
+  document.getElementById("api-url").value = apiConfig.url;
+  document.getElementById("api-key").value = apiConfig.key;
+  document.getElementById("api-model").value = apiConfig.model;
+  document.getElementById("api-modal").classList.add("open");
+}
+
+function closeApiModal() {
+  document.getElementById("api-modal").classList.remove("open");
+}
+
+function saveApiConfig() {
+  apiConfig.url = document.getElementById("api-url").value.trim();
+  apiConfig.key = document.getElementById("api-key").value.trim();
+  apiConfig.model = document.getElementById("api-model").value.trim() || "deepseek-chat";
+  localStorage.setItem("custom_api_url", apiConfig.url);
+  localStorage.setItem("custom_api_key", apiConfig.key);
+  localStorage.setItem("custom_api_model", apiConfig.model);
+  updateModeLabel();
+  closeApiModal();
+}
+
+function startQuiz() {
+  currentIdx = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  renderQuestion();
+  showScreen("screen-quiz");
+}
+
+function restartQuiz() {
+  showScreen("screen-intro");
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentIdx];
+  document.getElementById("q-dim").textContent = q.dimName;
+  document.getElementById("q-counter").textContent = `${currentIdx + 1} / ${QUESTIONS.length}`;
+  document.getElementById("progress-fill").style.width = `${((currentIdx + 1) / QUESTIONS.length) * 100}%`;
+  document.getElementById("q-title").textContent = q.title;
+  document.getElementById("btn-prev").style.visibility = currentIdx === 0 ? "hidden" : "visible";
+
+  const list = document.getElementById("options-list");
+  list.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+
+  q.options.forEach((opt, idx) => {
+    const div = document.createElement("div");
+    div.className = "option-card" + (answers[currentIdx] === idx ? " selected" : "");
+    div.innerHTML = `<span class="option-letter">${letters[idx]}.</span><span>${opt.text}</span>`;
+    div.onclick = () => selectOption(idx);
+    list.appendChild(div);
+  });
+}
+
+function selectOption(optIdx) {
+  answers[currentIdx] = optIdx;
+  renderQuestion();
+  setTimeout(() => {
+    if (currentIdx < QUESTIONS.length - 1) {
+      currentIdx++;
+      renderQuestion();
+    } else {
+      processResult();
+    }
+  }, 220);
+}
+
+function prevQuestion() {
+  if (currentIdx > 0) {
+    currentIdx--;
+    renderQuestion();
+  }
+}
+
+// ==================== 3. 固定四维量化评分算法 ====================
+function calculateAuditData() {
+  const dimScores = { pay: 0, emotion: 0, growth: 0, life: 0 };
+  const dimMax = { pay: 16, emotion: 16, growth: 16, life: 12 };
+  const dimNames = {
+    pay: "时间回报性价比",
+    emotion: "情绪边界防御力",
+    growth: "成长复利含金量",
+    life: "生活掌控与生命力"
+  };
+
+  let totalScore = 0;
+  let lowScoreTags = [];
+  let highScoreTags = [];
+
+  QUESTIONS.forEach((q, i) => {
+    const chosenIdx = answers[i] !== null ? answers[i] : 2;
+    const opt = q.options[chosenIdx];
+    dimScores[q.dim] += opt.score;
+    totalScore += opt.score;
+
+    if (opt.score <= 2) {
+      lowScoreTags.push({ dim: q.dim, score: opt.score, tag: opt.tag, qText: q.title });
+    } else if (opt.score === 4) {
+      highScoreTags.push({ dim: q.dim, tag: opt.tag });
+    }
+  });
+
+  // 计算各维度百分比 (0~100)
+  const dimRates = {
+    pay: Math.round((dimScores.pay / dimMax.pay) * 100),
+    emotion: Math.round((dimScores.emotion / dimMax.emotion) * 100),
+    growth: Math.round((dimScores.growth / dimMax.growth) * 100),
+    life: Math.round((dimScores.life / dimMax.life) * 100)
+  };
+
+  // 找出最弱维度与最强维度
+  const sortedDims = Object.keys(dimRates).sort((a, b) => dimRates[a] - dimRates[b]);
+  const weakestDim = sortedDims[0];
+  const strongestDim = sortedDims[sortedDims.length - 1];
+
+  // 四档固定状态判定 (总分 15 ~ 60)
+  let tier = "";
+  let isGood = false;
+  if (totalScore >= 48) {
+    tier = "稳步蓄力型 · 黄金舒适区";
+    isGood = true;
+  } else if (totalScore >= 37) {
+    tier = "温和拉锯型 · 隐性倦怠期";
+    isGood = true;
+  } else if (totalScore >= 26) {
+    tier = "高耗低产型 · 能量赤字区";
+    isGood = false;
+  } else {
+    tier = "极限透支型 · 紧急止损区";
+    isGood = false;
+  }
+
+  return {
+    totalScore,
+    maxScore: 60,
+    tier,
+    isGood,
+    dimScores,
+    dimMax,
+    dimRates,
+    dimNames,
+    weakestDim,
+    strongestDim,
+    lowScoreTags,
+    highScoreTags,
+    userContext: document.getElementById("user-context").value.trim()
+  };
+}
+
+// ==================== 4. AI 个性化报告生成（支持真实API + 智能本地引擎双模式） ====================
+async function processResult() {
+  showScreen("screen-loading");
+  const audit = calculateAuditData();
+
+  const steps = [
+    { main: "正在核算你的隐形加班与真实时薪账...", sub: "四维量化模型计算中 (1/3)" },
+    { main: `正在定位你的核心短板：${audit.dimNames[audit.weakestDim]}...`, sub: "交叉比对 15 项职场切片数据 (2/3)" },
+    { main: "正在撰写你的千人千面专属诊断书...", sub: "AI 深度剖析生成中 (3/3)" }
+  ];
+
+  let stepIdx = 0;
+  const timer = setInterval(() => {
+    stepIdx++;
+    if (stepIdx < steps.length) {
+      document.getElementById("loading-step").textContent = steps[stepIdx].main;
+      document.getElementById("loading-sub").textContent = steps[stepIdx].sub;
+    }
+  }, 900);
+
+  let reportData = null;
+
+  if (apiConfig.key && apiConfig.key.trim().length > 5) {
+    try {
+      reportData = await fetchAiReport(audit);
+    } catch (e) {
+      console.warn("外部 API 调用失败，自动降级至本地智能合成引擎:", e);
+      reportData = generateLocalPersonalizedReport(audit);
+    }
+  } else {
+    await new Promise(r => setTimeout(r, 2500));
+    reportData = generateLocalPersonalizedReport(audit);
+  }
+
+  clearInterval(timer);
+  renderReport(audit, reportData);
+  showScreen("screen-report");
+}
+
+async function fetchAiReport(audit) {
+  const painList = audit.lowScoreTags.slice(0, 5).map(item => item.tag).join("、") || "暂无明显高危痛点";
+  const goodList = audit.highScoreTags.slice(0, 3).map(item => item.tag).join("、") || "基础状态尚可";
+
+  const prompt = `你是一位犀利、清醒、有温度的职场状态分析师，擅长帮打工人算清“精力账”和“性价比账”。
+请根据用户的【15题四维测评数据】和【具体勾选的痛点切片】，生成一份高度个性化的《职场状态诊断书》。
+
+【用户测评数据】
+- 总分：${audit.totalScore} / 60 分
+- 判定档位：${audit.tier}
+- 四维得分率：时间回报 ${audit.dimRates.pay}%，情绪边界 ${audit.dimRates.emotion}%，成长复利 ${audit.dimRates.growth}%，生活掌控 ${audit.dimRates.life}%
+- 最薄弱短板：${audit.dimNames[audit.weakestDim]}
+- 用户具体勾选的低分痛点：${painList}
+- 用户保留的优势项：${goodList}
+- 用户补充背景：${audit.userContext || "未填写"}
+
+【输出要求】
+1. 拒绝正确废话和鸡汤说教，口吻像一位阅历丰富的清醒朋友，一针见血但有共情力。
+2. 必须直接点出用户勾选的具体痛点表现（如“${painList}”），让用户觉得“像装了监控一样准”。
+3. 严格输出纯 JSON 对象，不要包含 \`\`\`json 等任何额外字符：
+{
+  "headline": "12-16字扎心状态判词",
+  "radar_summary": "一句话点破四维结构中最核心的失衡点（32字以内）",
+  "deep_insight": [
+    "洞察1：针对其最高内耗源与具体痛点切片的精准剖析（65-85字）",
+    "洞察2：揭示这份工作正在隐性透支他的哪项核心资本（65-85字）",
+    "洞察3：帮他打破认知误区，给出清醒视角（65-85字）"
+  ],
+  "salary_truth": "一句关于他真实时间性价比的清醒总结（40字以内）",
+  "action_plan": {
+    "this_week": "本周就能立刻执行的一个低成本止损/优化动作（42字以内）",
+    "next_30_days": "未来30天拿回主动权的关键一步（42字以内）"
+  },
+  "share_quote": "适合印在海报底部的金句（24字以内）"
+}`;
+
+  const resp = await fetch(apiConfig.url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${apiConfig.key}`
+    },
+    body: JSON.stringify({
+      model: apiConfig.model,
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.75
+    })
+  });
+
+  if (!resp.ok) throw new Error("API HTTP " + resp.status);
+  const data = await resp.json();
+  let content = data.choices[0].message.content.trim();
+  content = content.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+  return JSON.parse(content);
+}
+
+// 本地高拟真组合引擎（无 API Key 时也能根据15题具体选项动态拼接千人千面报告）
+function generateLocalPersonalizedReport(audit) {
+  const weak = audit.weakestDim;
+  const tags = audit.lowScoreTags.map(t => t.tag);
+  const topPain1 = tags[0] || "日常事务重复度偏高";
+  const topPain2 = tags[1] || "下班后精力恢复偏慢";
+  const topPain3 = tags[2] || "对未来两年的确定性感到犹豫";
+  const ctxPrefix = audit.userContext ? `结合你「${audit.userContext}」的处境来看，` : "";
+
+  const headlineMap = {
+    pay: audit.isGood ? "性价比尚在安全区，但别让温水煮了野心" : "拿着一份死工资，却在替公司无限期垫付生命力",
+    emotion: audit.isGood ? "表面风平浪静，精神内耗正在悄悄吃掉你的续航" : "真正累垮你的不是工作量，是无休止的情绪拉扯",
+    growth: audit.isGood ? "当下安稳体面，但简历含金量已进入停滞警戒线" : "表面每天忙到飞起，实则在用高强度重复掩盖成长停滞",
+    life: audit.isGood ? "工作勉强及格，但下班后的自己正在慢慢失焦" : "工作占走了你 90% 的电量，生活只剩下瘫着回血"
+  };
+
+  const radarSummaryMap = {
+    pay: `时间回报率仅 ${audit.dimRates.pay}%，隐形成本正在大幅稀释你的真实时薪。`,
+    emotion: `情绪边界防御力仅 ${audit.dimRates.emotion}%，心理磨损已超过生理疲劳。`,
+    growth: `成长复利含金量仅 ${audit.dimRates.growth}%，警惕陷入“越忙越难跳槽”的困局。`,
+    life: `生活掌控感仅 ${audit.dimRates.life}%，工作之外的个人空间已被严重挤压。`
+  };
+
+  const insight1 = `${ctxPrefix}你在测评中暴露出的「${topPain1}」与「${topPain2}」非常典型。很多人以为自己只是阶段性疲惫，睡一觉就好，但数据反映出你的消耗是持续性的——白天应付高频摩擦，晚上还要花双倍时间独自消化情绪。`;
+
+  const insight2Map = {
+    pay: `这份工作最隐蔽的坑在于“账面数字看起来还行，但算上通勤、待命和情绪补贴后完全倒挂”。当你出现「${topPain3}」的信号时，说明你其实是在用未来的健康成本补贴当下的月薪。`,
+    emotion: `你的核心精力没有花在攻克业务难题上，而是大量流失在「${topPain1}」这类无效内耗里。长期处于这种低掌控感环境中，最先透支的不是体力，而是你对生活的敏锐度和热情。`,
+    growth: `比低薪更危险的是“高耗低产的伪忙碌”。如果你每天都在重复熟悉的老套路，却伴随着「${topPain3}」，一旦外部环境波动，缺乏硬核代表作会让你在面对选择时格外被动。`,
+    life: `当「${topPain2}」变成常态，工作就已经越界侵占了你的人生主权。健康的职场关系应该是“用 8 小时换取生活资源”，而不是让你在下班后连做自己的力气都彻底丧失。`
+  };
+
+  const insight3 = audit.isGood
+    ? `好消息是你的基本盘（总分 ${audit.totalScore}/60）尚未失控，依然握有主动调整的窗口期。你不需要立刻掀桌子裸辞，而是要把精力从“无意义的完美主义”里抽出来，重新配置到能产生长期复利的事情上。`
+    : `请先停止用“是不是我抗压能力太差”来责怪自己。总分 ${audit.totalScore}/60 已经说明，这不是你个人的意志力问题，而是当前岗位的投入产出比与你的能量节奏出现了严重错配。`;
+
+  const salaryTruth = audit.dimRates.pay < 50
+    ? `💸 真实性价比真相：把隐形待命与情绪磨损折算进去，你的实际时薪至少打了六折。`
+    : `⚖️ 真实性价比真相：账面时薪尚在及格线，但情绪与时间成本正在逼近临界点。`;
+
+  const actionWeekMap = {
+    pay: "拿一张纸算清“月到手 ÷ 真实总耗时（含通勤与加班）”，看清你的真实时薪底线。",
+    emotion: "设定今晚的“数字断联时间”，非紧急工作消息一律留到明早工位上再统一处理。",
+    growth: "打开简历文档，试着写下近半年最拿得出手的 2 项量化成果，检验真实含金量。",
+    life: "本周强行留出 1 个完整的晚上，不刷短视频、不聊工作，只做一件让你纯粹开心的小事。"
+  };
+
+  const actionMonthMap = {
+    pay: "约聊 2 位同行业不同公司的朋友，摸清当前市场真实薪资水位，拿回议价底气。",
+    emotion: "梳理并砍掉工作中 20% 吃力不讨好的边缘杂活，把精力集中到核心考核指标上。",
+    growth: "在现有岗位内主动认领一个能写进简历的新项目，或启动一项可迁移硬技能训练。",
+    life: "设定明确的职场止损观察期（如 45 天），若核心痛点无改善，果断启动外部机会筛查。"
+  };
+
+  const shareQuotes = [
+    "“工作只是谋生手段，别拿生命力去补贴一份不划算的班。”",
+    "“真正好的工作节奏，是下班后还留有做自己的力气。”",
+    "“忙从来不是勋章，忙完之后留下了什么才是。”",
+    "“不是你抗压能力差，是这潭水已经不适合你了。”"
+  ];
+
+  return {
+    headline: headlineMap[weak],
+    radar_summary: radarSummaryMap[weak],
+    deep_insight: [insight1, insight2Map[weak], insight3],
+    salary_truth: salaryTruth,
+    action_plan: {
+      this_week: actionWeekMap[weak],
+      next_30_days: actionMonthMap[weak]
+    },
+    share_quote: shareQuotes[audit.totalScore % shareQuotes.length]
+  };
+}
+
+// ==================== 5. 渲染报告与 Canvas 四维雷达图 ====================
+function renderReport(audit, report) {
+  const now = new Date();
+  document.getElementById("report-date").textContent = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
+
+  const tierEl = document.getElementById("report-tier");
+  tierEl.textContent = audit.tier;
+  tierEl.className = "tier-pill" + (audit.isGood ? " good" : "");
+
+  document.getElementById("report-headline").textContent = report.headline;
+  document.getElementById("report-score").textContent = audit.totalScore;
+  document.getElementById("radar-summary").textContent = report.radar_summary;
+
+  const insightsContainer = document.getElementById("insights-container");
+  insightsContainer.innerHTML = "";
+  report.deep_insight.forEach(text => {
+    const div = document.createElement("div");
+    div.className = "insight-card";
+    div.textContent = text;
+    insightsContainer.appendChild(div);
+  });
+
+  document.getElementById("salary-truth").textContent = report.salary_truth;
+  document.getElementById("action-week").textContent = report.action_plan.this_week;
+  document.getElementById("action-month").textContent = report.action_plan.next_30_days;
+  document.getElementById("share-quote").textContent = report.share_quote;
+
+  drawRadarChart(audit.dimRates);
+}
+
+function drawRadarChart(rates) {
+  const canvas = document.getElementById("radar-canvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2;
+  const cy = h / 2 + 4;
+  const maxR = 64;
+
+  const labels = [
+    `时间回报 ${rates.pay}%`,
+    `情绪边界 ${rates.emotion}%`,
+    `成长复利 ${rates.growth}%`,
+    `生活掌控 ${rates.life}%`
+  ];
+  const values = [
+    rates.pay / 100,
+    rates.emotion / 100,
+    rates.growth / 100,
+    rates.life / 100
+  ];
+
+  // 四个方向角：上、右、下、左
+  const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+
+  // 绘制背景网格菱形 (3层)
+  [0.33, 0.66, 1].forEach(level => {
+    ctx.beginPath();
+    angles.forEach((ang, i) => {
+      const r = maxR * level;
+      const x = cx + r * Math.cos(ang);
+      const y = cy + r * Math.sin(ang);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.strokeStyle = "#E4E0D8";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // 绘制十字轴线
+  angles.forEach(ang => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + maxR * Math.cos(ang), cy + maxR * Math.sin(ang));
+    ctx.strokeStyle = "#E4E0D8";
+    ctx.stroke();
+  });
+
+  // 绘制数据多边形
+  ctx.beginPath();
+  values.forEach((val, i) => {
+    const r = Math.max(0.15, val) * maxR;
+    const x = cx + r * Math.cos(angles[i]);
+    const y = cy + r * Math.sin(angles[i]);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = "rgba(74, 124, 89, 0.25)";
+  ctx.fill();
+  ctx.strokeStyle = "#4A7C59";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 绘制顶点与文字标签
+  ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillStyle = "#2D3A3A";
+  ctx.textAlign = "center";
+
+  const labelOffsets = [
+    { dx: 0, dy: -12 },
+    { dx: 42, dy: 4 },
+    { dx: 0, dy: 18 },
+    { dx: -42, dy: 4 }
+  ];
+
+  values.forEach((val, i) => {
+    const r = Math.max(0.15, val) * maxR;
+    const px = cx + r * Math.cos(angles[i]);
+    const py = cy + r * Math.sin(angles[i]);
+
+    ctx.beginPath();
+    ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#4A7C59";
+    ctx.fill();
+
+    const lx = cx + maxR * Math.cos(angles[i]) + labelOffsets[i].dx;
+    const ly = cy + maxR * Math.sin(angles[i]) + labelOffsets[i].dy;
+    ctx.fillStyle = "#2D3A3A";
+    ctx.fillText(labels[i], lx, ly);
+  });
+}
+
+// ==================== 6. 纯原生 Canvas 导出 3:4 诊断海报长图（零外部库依赖） ====================
+function downloadPoster() {
+  const audit = calculateAuditData();
+  const headline = document.getElementById("report-headline").textContent;
+  const summary = document.getElementById("radar-summary").textContent;
+  const salaryTruth = document.getElementById("salary-truth").textContent;
+  const actionWeek = document.getElementById("action-week").textContent;
+  const actionMonth = document.getElementById("action-month").textContent;
+  const quote = document.getElementById("share-quote").textContent;
+  const insights = Array.from(document.querySelectorAll(".insight-card")).map(el => el.textContent);
+
+  const exportCanvas = document.createElement("canvas");
+  const W = 750;
+  const H = 1180;
+  exportCanvas.width = W;
+  exportCanvas.height = H;
+  const ctx = exportCanvas.getContext("2d");
+
+  // 背景
+  ctx.fillStyle = "#FAF8F4";
+  ctx.fillRect(0, 0, W, H);
+
+  // 顶部装饰条
+  ctx.fillStyle = audit.isGood ? "#4A7C59" : "#C85A32";
+  ctx.fillRect(0, 0, W, 14);
+
+  // 标题区
+  ctx.fillStyle = "#6B7272";
+  ctx.font = "bold 20px sans-serif";
+  ctx.fillText("CAREER ENERGY AUDIT · 职场状态深度诊断书", 48, 68);
+
+  // 档位标签
+  ctx.fillStyle = audit.isGood ? "#EBF2ED" : "#FDF0EB";
+  ctx.fillRect(48, 96, 320, 40);
+  ctx.fillStyle = audit.isGood ? "#4A7C59" : "#C85A32";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillText(audit.tier, 64, 123);
+
+  // 大判词
+  ctx.fillStyle = "#222525";
+  ctx.font = "bold 36px sans-serif";
+  let curY = wrapText(ctx, headline, 48, 185, W - 96, 48);
+
+  // 分数
+  ctx.fillStyle = "#2D3A3A";
+  ctx.font = "bold 56px sans-serif";
+  ctx.fillText(`${audit.totalScore}`, 48, curY + 55);
+  ctx.fillStyle = "#6B7272";
+  ctx.font = "24px sans-serif";
+  ctx.fillText("/ 60 分（健康基准线：42分）", 130, curY + 52);
+
+  // 嵌入雷达图
+  const radarSrc = document.getElementById("radar-canvas");
+  ctx.drawImage(radarSrc, (W - 340) / 2, curY + 75, 340, 275);
+
+  ctx.fillStyle = "#2D3A3A";
+  ctx.font = "bold 22px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(summary, W / 2, curY + 375);
+  ctx.textAlign = "left";
+
+  // 深度洞察
+  let blockY = curY + 425;
+  ctx.fillStyle = "#2D3A3A";
+  ctx.font = "bold 24px sans-serif";
+  ctx.fillText("🔍 专属痛点深度剖析", 48, blockY);
+  blockY += 36;
+
+  ctx.font = "21px sans-serif";
+  ctx.fillStyle = "#333737";
+  insights.slice(0, 2).forEach(ins => {
+    blockY = wrapText(ctx, "• " + ins, 48, blockY, W - 96, 32) + 14;
+  });
+
+  // 行动建议
+  blockY += 10;
+  ctx.fillStyle = "#4A7C59";
+  ctx.font = "bold 22px sans-serif";
+  blockY = wrapText(ctx, "⚡ 本周微行动：" + actionWeek, 48, blockY, W - 96, 32) + 12;
+  ctx.fillStyle = "#2D3A3A";
+  blockY = wrapText(ctx, "🎯 未来30天：" + actionMonth, 48, blockY, W - 96, 32) + 20;
+
+  // 底部金句
+  ctx.fillStyle = "#2D3A3A";
+  ctx.font = "bold 24px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(quote, W / 2, H - 48);
+
+  const link = document.createElement("a");
+  link.download = `职场状态诊断书_${audit.totalScore}分.png`;
+  link.href = exportCanvas.toDataURL("image/png");
+  link.click();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  let line = "";
+  for (let n = 0; n < text.length; n++) {
+    const testLine = line + text[n];
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > maxWidth && n > 0) {
+      ctx.fillText(line, x, y);
+      line = text[n];
+      y += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, y);
+  return y + lineHeight;
+}
+</script>
+</body>
+</html>
