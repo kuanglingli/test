@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>星盘寻缘 · 测一测你的另一半会出现在哪个方位？</title>
+    <style>
+        /* ==========================================================================
+           1. 基础重置与现代治愈星象美学变量
+           ========================================================================== */
+        :root {
+            --bg-deep: #0b0918;
+            --bg-indigo: #161232;
+            --card-bg: rgba(26, 22, 54, 0.72);
+            --card-border: rgba(243, 210, 153, 0.22);
+            --gold-primary: #f3d299;
+            --gold-bright: #ffe6b8;
+            --gold-dim: rgba(243, 210, 153, 0.55);
+            --pink-glow: #e88db5;
+            --purple-glow: #8b6ef3;
+            --text-main: #f8f6fc;
+            --text-sub: #c4bed8;
+            --text-muted: #8a83a6;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --shadow-glow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 30px rgba(139, 110, 243, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.65;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* ==========================================================================
+           2. 动态星空与星云背景层
+           ========================================================================== */
+        .cosmic-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 15% 20%, rgba(139, 110, 243, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(232, 141, 181, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, #161232 0%, #090714 100%);
+            overflow: hidden;
+        }
+
+        .stars-layer {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                radial-gradient(1.5px 1.5px at 20px 30px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 90px 140px, var(--gold-primary), rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 160px 80px, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 250px 210px, var(--pink-glow), rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 310px 50px, rgba(255,255,255,0.6), rgba(0,0,0,0));
+            background-size: 350px 350px;
+            animation: twinkle 8s ease-in-out infinite alternate;
+            opacity: 0.7;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.45; transform: scale(1); }
+            100% { opacity: 0.85; transform: scale(1.03); }
+        }
+
+        /* ==========================================================================
+           3. 主容器：小程序自适应居中卡片布局
+           ========================================================================== */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            padding: 16px 16px 40px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* 页面切换视图控制 */
+        .view-section {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 玻璃拟态卡片通用样式 */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-glow);
+            padding: 24px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 15%;
+            right: 15%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+            opacity: 0.7;
+        }
+
+        /* ==========================================================================
+           4. 欢迎封面页 (Cover View)
+           ========================================================================== */
+        .cover-header {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 16px;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(243, 210, 153, 0.12);
+            border: 1px solid rgba(243, 210, 153, 0.3);
+            color: var(--gold-primary);
+            font-size: 12px;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .main-title {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            line-height: 1.35;
+            background: linear-gradient(135deg, #ffffff 15%, var(--gold-primary) 55%, var(--pink-glow) 95%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .sub-title {
+            font-size: 14px;
+            color: var(--text-sub);
+            max-width: 340px;
+            margin: 0 auto;
+        }
+
+        /* 国风星象罗盘 SVG 动画容器 */
+        .compass-stage {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            margin: 22px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .compass-halo {
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(243, 210, 153, 0.18) 0%, rgba(139, 110, 243, 0.08) 55%, transparent 72%);
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(0.95); opacity: 0.75; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+
+        .compass-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .ring-outer {
+            transform-origin: 120px 120px;
+            animation: rotateClockwise 48s linear infinite;
+        }
+
+        .ring-middle {
+            transform-origin: 120px 120px;
+            animation: rotateCounterClockwise 32s linear infinite;
+        }
+
+        .needle-group {
+            transform-origin: 120px 120px;
+            animation: needleSway 6s ease-in-out infinite;
+        }
+
+        @keyframes rotateClockwise {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes rotateCounterClockwise {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @keyframes needleSway {
+            0%, 100% { transform: rotate(-18deg); }
+            30% { transform: rotate(28deg); }
+            65% { transform: rotate(-8deg); }
+        }
+
+        /* 封面亮点信息 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 18px 0 24px;
+            text-align: center;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: var(--radius-sm);
+            padding: 12px 6px;
+        }
+
+        .feature-num {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gold-primary);
+            display: block;
+        }
+
+        .feature-label {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 2px;
+            display: block;
+        }
+
+        /* 主行动按钮 */
+        .btn-primary {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #f3d299 0%, #e5a96b 50%, #e88db5 100%);
+            color: #1c1326;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(243, 210, 153, 0.32);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(243, 210, 153, 0.45);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .stats-footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .stats-footer span {
+            color: var(--gold-primary);
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           5. 答题交互页 (Quiz View)
+           ========================================================================== */
+        .quiz-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-sub);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+
+        .btn-back:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-back:not(:disabled):hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+        }
+
+        .progress-counter {
+            font-size: 13px;
+            color: var(--gold-primary);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 6.66%;
+            background: linear-gradient(90deg, var(--purple-glow), var(--pink-glow), var(--gold-primary));
+            border-radius: 999px;
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .question-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .question-tag {
+            font-size: 12px;
+            color: var(--pink-glow);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .question-text {
+            font-size: 19px;
+            font-weight: 600;
+            color: #fff;
+            line-height: 1.5;
+            margin-bottom: 24px;
+            min-height: 58px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 15px 16px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            font-size: 15px;
+            line-height: 1.45;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.22s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover {
+            background: rgba(243, 210, 153, 0.09);
+            border-color: rgba(243, 210, 153, 0.45);
+            transform: translateX(3px);
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, rgba(243, 210, 153, 0.22), rgba(232, 141, 181, 0.18));
+            border-color: var(--gold-primary);
+            box-shadow: 0 6px 20px rgba(243, 210, 153, 0.18);
+        }
+
+        .option-letter {
+            flex-shrink: 0;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold-primary);
+            margin-top: 1px;
+            transition: all 0.22s ease;
+        }
+
+        .option-btn.selected .option-letter {
+            background: var(--gold-primary);
+            color: #1a1226;
+            border-color: var(--gold-primary);
+        }
+
+        .quiz-hint {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 22px;
+        }
+
+        /* ==========================================================================
+           6. 罗盘推演加载页 (Calculating View)
+           ========================================================================== */
+        .calc-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .calc-compass {
+            width: 190px;
+            height: 190px;
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .calc-spin-fast {
+            transform-origin: 120px 120px;
+            animation: rotateClockwise 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+        }
+
+        .calc-spin-reverse {
+            transform-origin: 120px 120px;
+            animation: rotateCounterClockwise 3s linear infinite;
+        }
+
+        .calc-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--gold-primary);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .calc-status {
+            font-size: 14px;
+            color: var(--text-sub);
+            min-height: 24px;
+            transition: opacity 0.3s ease;
+        }
+
+        .calc-dots {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .calc-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold-primary);
+            animation: bounceDot 1.2s infinite ease-in-out;
+        }
+
+        .calc-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .calc-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounceDot {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* ==========================================================================
+           7. 完整深度结果报告页 (Result View)
+           ========================================================================== */
+        .result-hero {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed rgba(243, 210, 153, 0.22);
+            margin-bottom: 20px;
+        }
+
+        .result-element-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(243, 210, 153, 0.18), rgba(232, 141, 181, 0.18));
+            border: 1px solid rgba(243, 210, 153, 0.4);
+            color: var(--gold-bright);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .result-direction-name {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff 10%, var(--gold-primary) 55%, var(--pink-glow) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .result-poetic-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gold-primary);
+            margin-bottom: 14px;
+        }
+
+        .result-oracle-verse {
+            background: rgba(11, 9, 24, 0.55);
+            border-left: 3px solid var(--gold-primary);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            color: #efeaf8;
+            font-style: italic;
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        /* 关键词标签组 */
+        .keyword-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .keyword-tag {
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(139, 110, 243, 0.18);
+            border: 1px solid rgba(139, 110, 243, 0.35);
+            color: #dcd4ff;
+            font-size: 12px;
+        }
+
+        /* 迷你罗盘方位指示器 */
+        .mini-compass-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            gap: 14px;
+        }
+
+        .mini-compass-dial {
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .mini-compass-info {
+            flex: 1;
+        }
+
+        .mini-compass-info h4 {
+            font-size: 14px;
+            color: var(--gold-primary);
+            margin-bottom: 4px;
+        }
+
+        .mini-compass-info p {
+            font-size: 12.5px;
+            color: var(--text-sub);
+            line-height: 1.5;
+        }
+
+        /* 缘分能量四维分布条 */
+        .energy-section {
+            margin-bottom: 22px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gold-bright);
+            margin-bottom: 14px;
+        }
+
+        .section-heading .icon-box {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: rgba(243, 210, 153, 0.16);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .energy-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .energy-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .energy-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.5px;
+        }
+
+        .energy-name {
+            color: var(--text-sub);
+        }
+
+        .energy-val {
+            color: var(--gold-primary);
+            font-weight: 700;
+        }
+
+        .energy-track {
+            height: 7px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .energy-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #8b6ef3, #e88db5, #f3d299);
+            transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* 深度解析内容区块 */
+        .report-block {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .report-block p {
+            font-size: 14px;
+            color: #e4dff0;
+            line-height: 1.75;
+            margin-bottom: 10px;
+        }
+
+        .report-block p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 人物画像网格 */
+        .persona-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .persona-item {
+            background: rgba(11, 9, 24, 0.45);
+            padding: 11px 13px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(243, 210, 153, 0.12);
+        }
+
+        .persona-label {
+            font-size: 12px;
+            color: var(--gold-primary);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .persona-desc {
+            font-size: 13.5px;
+            color: #e6e1f2;
+            line-height: 1.6;
+        }
+
+        /* 邂逅场景与行动指南列表 */
+        .scene-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .scene-item {
+            display: flex;
+            gap: 11px;
+            align-items: flex-start;
+            background: rgba(11, 9, 24, 0.42);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+        }
+
+        .scene-num {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-primary), var(--pink-glow));
+            color: #1a1226;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+        }
+
+        .scene-content strong {
+            display: block;
+            font-size: 14px;
+            color: #fff;
+            margin-bottom: 3px;
+        }
+
+        .scene-content span {
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.6;
+            display: block;
+        }
+
+        /* 幸运锦囊卡片 */
+        .lucky-box {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .lucky-pill {
+            background: rgba(243, 210, 153, 0.08);
+            border: 1px solid rgba(243, 210, 153, 0.22);
+            border-radius: var(--radius-sm);
+            padding: 10px 6px;
+            text-align: center;
+        }
+
+        .lucky-pill small {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .lucky-pill strong {
+            font-size: 12.5px;
+            color: var(--gold-primary);
+            font-weight: 700;
+        }
+
+        /* 底部操作按钮组 */
+        .result-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(243, 210, 153, 0.35);
+            color: var(--gold-primary);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(243, 210, 153, 0.15);
+        }
+
+        /* 自定义提示框 (Toast / Modal替代alert) */
+        .toast-banner {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: rgba(28, 22, 56, 0.96);
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-bright);
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            white-space: nowrap;
+        }
+
+        .toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 响应式微调 */
+        @media (max-width: 380px) {
+            .main-title { font-size: 23px; }
+            .result-direction-name { font-size: 28px; }
+            .compass-stage { width: 210px; height: 210px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 动态星象背景 -->
+    <div class="cosmic-bg">
+        <div class="stars-layer"></div>
+    </div>
+
+    <!-- 主容器 -->
+    <main class="app-container">
+
+        <!-- ======================================================================
+             视图 1：封面页 (Cover View)
+             ====================================================================== -->
+        <section id="view-cover" class="view-section active">
+            <div class="glass-card">
+                <div class="cover-header">
+                    <div class="badge-pill">✦ 星象罗盘 · 缘分方位推演 ✦</div>
+                    <h1 class="main-title">测一测你的另一半<br>会出现在哪个方位？</h1>
+                    <p class="sub-title">结合东方八方位五行意象与潜意识偏好，解码属于你的正缘坐标与邂逅契机</p>
+                </div>
+
+                <!-- 国风星象罗盘 SVG 动画 -->
+                <div class="compass-stage">
+                    <div class="compass-halo"></div>
+                    <svg class="compass-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 外圈刻度环 -->
+                        <g class="ring-outer">
+                            <circle cx="120" cy="120" r="110" stroke="url(#goldGrad)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7"/>
+                            <circle cx="120" cy="120" r="98" stroke="rgba(243,210,153,0.35)" stroke-width="1"/>
+                            <!-- 八方位文字标识 -->
+                            <text x="120" y="18" fill="#f3d299" font-size="10" text-anchor="middle" font-weight="bold">正北 · 水</text>
+                            <text x="120" y="229" fill="#f3d299" font-size="10" text-anchor="middle" font-weight="bold">正南 · 火</text>
+                            <text x="226" y="123" fill="#f3d299" font-size="10" text-anchor="middle" font-weight="bold">正东</text>
+                            <text x="14" y="123" fill="#f3d299" font-size="10" text-anchor="middle" font-weight="bold">正西</text>
+                            <text x="193" y="47" fill="#c4bed8" font-size="9" text-anchor="middle">东北</text>
+                            <text x="193" y="198" fill="#c4bed8" font-size="9" text-anchor="middle">东南</text>
+                            <text x="47" y="198" fill="#c4bed8" font-size="9" text-anchor="middle">西南</text>
+                            <text x="47" y="47" fill="#c4bed8" font-size="9" text-anchor="middle">西北</text>
+                        </g>
+
+                        <!-- 中圈星轨 -->
+                        <g class="ring-middle">
+                            <circle cx="120" cy="120" r="74" stroke="rgba(232,141,181,0.45)" stroke-width="1" stroke-dasharray="10 6"/>
+                            <polygon points="120,48 182,156 58,156" stroke="rgba(243,210,153,0.35)" stroke-width="1" fill="none"/>
+                            <polygon points="120,192 182,84 58,84" stroke="rgba(139,110,243,0.45)" stroke-width="1" fill="none"/>
+                        </g>
+
+                        <!-- 内核光环 -->
+                        <circle cx="120" cy="120" r="38" fill="rgba(22,18,50,0.85)" stroke="url(#goldGrad)" stroke-width="1.5"/>
+
+                        <!-- 罗盘指针 -->
+                        <g class="needle-group">
+                            <polygon points="120,38 127,120 120,130 113,120" fill="url(#needleNorth)"/>
+                            <polygon points="120,202 127,120 120,110 113,120" fill="rgba(196,190,216,0.45)"/>
+                            <circle cx="120" cy="120" r="7" fill="#161232" stroke="#f3d299" stroke-width="2"/>
+                            <circle cx="120" cy="120" r="2.5" fill="#e88db5"/>
+                        </g>
+
+                        <defs>
+                            <linearGradient id="goldGrad" x1="0" y1="0" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#f3d299"/>
+                                <stop offset="50%" stop-color="#e88db5"/>
+                                <stop offset="100%" stop-color="#8b6ef3"/>
+                            </linearGradient>
+                            <linearGradient id="needleNorth" x1="120" y1="38" x2="120" y2="130" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#ffe6b8"/>
+                                <stop offset="100%" stop-color="#e88db5"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <!-- 测评亮点 -->
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <span class="feature-num">15 道</span>
+                        <span class="feature-label">潜意识心境题</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-num">8 大方位</span>
+                        <span class="feature-label">五行命理星象</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-num">2000+ 字</span>
+                        <span class="feature-label">专属正缘画像</span>
+                    </div>
+                </div>
+
+                <button id="btn-start" class="btn-primary" onclick="startQuiz()">
+                    <span>开启星盘罗盘测算</span>
+                    <span>✦</span>
+                </button>
+
+                <p class="stats-footer">已有 <span id="user-count">184,926</span> 人完成星盘寻缘测算</p>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             视图 2：15道答题交互页 (Quiz View)
+             ====================================================================== -->
+        <section id="view-quiz" class="view-section">
+            <div class="quiz-top-bar">
+                <button id="btn-prev" class="btn-back" onclick="prevQuestion()" disabled>
+                    <span>← 上一题</span>
+                </button>
+                <span class="progress-counter">星轨进度 <span id="q-current">1</span> / 15</span>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress-bar" class="progress-fill"></div>
+            </div>
+
+            <div class="glass-card question-card">
+                <div>
+                    <div class="question-tag">
+                        <span>◈</span>
+                        <span id="q-dimension-tag">心境投射 · 潜意识方位感应</span>
+                    </div>
+                    <h2 id="q-title" class="question-text">题目加载中...</h2>
+                    <div id="options-container" class="options-list">
+                        <!-- 选项由 JS 动态渲染 -->
+                    </div>
+                </div>
+
+                <p class="quiz-hint">请跟随第一直觉选择，罗盘正在记录你的能量频率</p>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             视图 3：仪式感推演过渡页 (Calculating View)
+             ====================================================================== -->
+        <section id="view-calc" class="view-section">
+            <div class="glass-card calc-wrapper">
+                <div class="calc-compass">
+                    <svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="120" cy="120" r="105" stroke="rgba(243,210,153,0.3)" stroke-width="1.5" stroke-dasharray="6 6" class="calc-spin-reverse"/>
+                        <circle cx="120" cy="120" r="82" stroke="#e88db5" stroke-width="1.2" stroke-dasharray="18 8" class="calc-spin-fast"/>
+                        <polygon points="120,42 188,160 52,160" stroke="#f3d299" stroke-width="1.2" fill="none" class="calc-spin-fast"/>
+                        <polygon points="120,198 188,80 52,80" stroke="#8b6ef3" stroke-width="1.2" fill="none" class="calc-spin-reverse"/>
+                        <circle cx="120" cy="120" r="26" fill="#161232" stroke="#f3d299" stroke-width="2"/>
+                        <circle cx="120" cy="120" r="8" fill="#ffe6b8"/>
+                    </svg>
+                </div>
+                <h3 class="calc-title">星盘罗盘推演定盘中...</h3>
+                <p id="calc-status-text" class="calc-status">正在校准你的八方位五行能量磁场</p>
+                <div class="calc-dots">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             视图 4：完整深度结果报告页 (Result View)
+             ====================================================================== -->
+        <section id="view-result" class="view-section">
+            <div class="glass-card" id="result-report-card">
+                <!-- 1. 顶部专属方位签文与核心标签 -->
+                <div class="result-hero">
+                    <div id="res-element-badge" class="result-element-badge">✦ 五行木属性 · 生发与朝气之位 ✦</div>
+                    <h2 id="res-direction" class="result-direction-name">正东方</h2>
+                    <div id="res-poetic-title" class="result-poetic-title">破晓春风与并肩同行者</div>
+                    <div id="res-verse" class="result-oracle-verse">
+                        “青龙启明，万物向阳而生。你的正缘藏在晨光初照的方向，带着少年般的清澈与蓬勃生命力，与你在奔赴热爱的路上不期而遇。”
+                    </div>
+                    <div id="res-keywords" class="keyword-tags">
+                        <!-- 动态插入关键词标签 -->
+                    </div>
+                </div>
+
+                <!-- 2. 专属方位罗盘定盘指针 -->
+                <div class="mini-compass-box">
+                    <div class="mini-compass-dial">
+                        <svg viewBox="0 0 100 100" fill="none">
+                            <circle cx="50" cy="50" r="45" stroke="rgba(243,210,153,0.4)" stroke-width="1.5"/>
+                            <circle cx="50" cy="50" r="34" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="3 3"/>
+                            <text x="50" y="13" fill="#8a83a6" font-size="8" text-anchor="middle">北</text>
+                            <text x="50" y="93" fill="#8a83a6" font-size="8" text-anchor="middle">南</text>
+                            <text x="90" y="53" fill="#8a83a6" font-size="8" text-anchor="middle">东</text>
+                            <text x="10" y="53" fill="#8a83a6" font-size="8" text-anchor="middle">西</text>
+                            <g id="res-needle-group" style="transform-origin: 50px 50px; transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);">
+                                <polygon points="50,12 54,50 50,55 46,50" fill="#f3d299"/>
+                                <polygon points="50,88 54,50 50,45 46,50" fill="rgba(255,255,255,0.3)"/>
+                                <circle cx="50" cy="50" r="4" fill="#e88db5"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="mini-compass-info">
+                        <h4 id="res-coord-title">星盘坐标定盘：正东 90° 震宫位</h4>
+                        <p id="res-coord-summary">代表成长、新生、阳光与向外探索的能量场，也是你今年桃花最易松动的黄金方位。</p>
+                    </div>
+                </div>
+
+                <!-- 3. 缘分能量四维分布条 -->
+                <div class="energy-section">
+                    <div class="section-heading">
+                        <span class="icon-box">◈</span>
+                        <span>你的正缘磁场四维图谱</span>
+                    </div>
+                    <div class="energy-bars" id="res-energy-bars">
+                        <!-- 动态插入四维分布条 -->
+                    </div>
+                </div>
+
+                <!-- 4. 【方位密码与地理意象】 -->
+                <div class="section-heading">
+                    <span class="icon-box">🧭</span>
+                    <span>方位密码与现实地理意象</span>
+                </div>
+                <div class="report-block" id="res-geography">
+                    <!-- 动态插入 -->
+                </div>
+
+                <!-- 5. 【TA的专属人物画像】 -->
+                <div class="section-heading">
+                    <span class="icon-box">👤</span>
+                    <span>TA的专属人物画像</span>
+                </div>
+                <div class="report-block">
+                    <div class="persona-grid" id="res-persona">
+                        <!-- 动态插入 -->
+                    </div>
+                </div>
+
+                <!-- 6. 【高概率邂逅场景与契机】 -->
+                <div class="section-heading">
+                    <span class="icon-box">✨</span>
+                    <span>高概率邂逅场景与契机</span>
+                </div>
+                <div class="report-block">
+                    <div class="scene-list" id="res-scenes">
+                        <!-- 动态插入 -->
+                    </div>
+                </div>
+
+                <!-- 7. 【相处模式与灵魂契合点】 -->
+                <div class="section-heading">
+                    <span class="icon-box">💞</span>
+                    <span>相处模式与灵魂契合点</span>
+                </div>
+                <div class="report-block" id="res-relationship">
+                    <!-- 动态插入 -->
+                </div>
+
+                <!-- 8. 【专属开运与脱单行动指南】 -->
+                <div class="section-heading">
+                    <span class="icon-box">🔮</span>
+                    <span>专属开运与脱单行动指南</span>
+                </div>
+                <div class="report-block">
+                    <div class="lucky-box" id="res-lucky-pills">
+                        <!-- 动态插入 -->
+                    </div>
+                    <div class="scene-list" id="res-advice">
+                        <!-- 动态插入 -->
+                    </div>
+                </div>
+
+                <!-- 底部互动操作 -->
+                <div class="result-actions">
+                    <button class="btn-primary" onclick="shareResult()">
+                        <span>复制专属方位签文分享给好友</span>
+                        <span>↗</span>
+                    </button>
+                    <button class="btn-secondary" onclick="restartQuiz()">
+                        <span>↺ 重新校准星盘测试</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 轻量级提示条 -->
+    <div id="toast" class="toast-banner">已复制结果签文，快去分享或截图保存吧！</div>
+
+    <script>
+        /* ==========================================================================
+           一、15道精选测试题库与多维度权重模型
+           八方位代码：
+           E  = 正东方 (East)
+           SE = 东南方 (Southeast)
+           S  = 正南方 (South)
+           SW = 西南方 (Southwest)
+           W  = 正西方 (West)
+           NW = 西北方 (Northwest)
+           N  = 正北方 (North)
+           NE = 东北方 (Northeast)
+           
+           四维性格特质：
+           active   = 主动指数 (探索/行动力)
+           romance  = 浪漫指数 (文艺/感性力)
+           stable   = 安定指数 (烟火/安全感)
+           soulmate = 契合指数 (精神/深度共鸣)
+           ========================================================================== */
+        const QUESTIONS = [
+            {
+                tag: "第一宫 · 空间磁场偏好",
+                text: "1. 周末午后，你最喜欢在什么地方放空自己？",
+                options: [
+                    { label: "A", text: "阳光洒满的街角咖啡馆或独立书店", dir: { SE: 3, E: 2 }, traits: { romance: 2, soulmate: 1 } },
+                    { label: "B", text: "热闹的夜市、Livehouse或潮流市集", dir: { S: 3, E: 1 }, traits: { active: 3, romance: 1 } },
+                    { label: "C", text: "郊外的山林、海边或安静的公园长椅", dir: { N: 2, NW: 2, NE: 1 }, traits: { soulmate: 2, stable: 1 } },
+                    { label: "D", text: "充满历史感的老街区、博物馆或艺术展馆", dir: { W: 3, SW: 2 }, traits: { romance: 2, stable: 2 } }
+                ]
+            },
+            {
+                tag: "第二宫 · 远行直觉指引",
+                text: "2. 面对一场突如其来的旅行，你的第一反应是？",
+                options: [
+                    { label: "A", text: "立刻规划好路线，向着从未去过的远方出发", dir: { E: 3, NW: 2 }, traits: { active: 3 } },
+                    { label: "B", text: "喜欢沿着海岸线或江河一路向南/向东寻找温暖", dir: { SE: 3, S: 2 }, traits: { romance: 3 } },
+                    { label: "C", text: "偏爱向北或向高处走，去感受清冽与开阔", dir: { N: 3, NE: 2, NW: 1 }, traits: { soulmate: 3 } },
+                    { label: "D", text: "随缘就好，哪边有好吃的或有趣的活动就往哪去", dir: { SW: 3, W: 2 }, traits: { stable: 3 } }
+                ]
+            },
+            {
+                tag: "第三宫 · 亲密关系底色",
+                text: "3. 你在一段亲密关系中，最看重哪种相处模式？",
+                options: [
+                    { label: "A", text: "热烈坦荡，有话直说，一起折腾新事物", dir: { S: 3, E: 2 }, traits: { active: 3 } },
+                    { label: "B", text: "细腻温柔，懂得照顾情绪，像家人一样安心", dir: { SW: 3, SE: 2 }, traits: { stable: 3, romance: 1 } },
+                    { label: "C", text: "独立清醒，互相留有呼吸感，精神高度契合", dir: { N: 3, W: 2 }, traits: { soulmate: 3 } },
+                    { label: "D", text: "幽默风趣，能随时接住彼此的梗，充满烟火气", dir: { NE: 3, E: 1, SW: 1 }, traits: { stable: 2, active: 1 } }
+                ]
+            },
+            {
+                tag: "第四宫 · 初见心动意象",
+                text: "4. 如果用一个词形容你理想中的初次邂逅场景，你会选？",
+                options: [
+                    { label: "A", text: "擦肩而过（在人流或路口不经意回头）", dir: { E: 3, SE: 1 }, traits: { romance: 2, active: 1 } },
+                    { label: "B", text: "久别重逢（一见如故，仿佛早已认识很久）", dir: { SW: 3, NE: 2 }, traits: { stable: 2, soulmate: 2 } },
+                    { label: "C", text: "意外撞见（在同一家店或同一场活动产生交集）", dir: { S: 2, W: 2, E: 1 }, traits: { active: 2, romance: 1 } },
+                    { label: "D", text: "默契对视（安静环境里目光交汇的瞬间）", dir: { N: 3, W: 2 }, traits: { soulmate: 3, romance: 1 } }
+                ]
+            },
+            {
+                tag: "第五宫 · 能量修复方式",
+                text: "5. 晚上感到疲惫时，哪种方式最能让你回血？",
+                options: [
+                    { label: "A", text: "吃一顿热气腾腾的美食或甜点", dir: { SW: 3, S: 1 }, traits: { stable: 3 } },
+                    { label: "B", text: "听歌、看电影，沉浸在自己的世界里", dir: { W: 3, N: 2 }, traits: { romance: 2, soulmate: 2 } },
+                    { label: "C", text: "找朋友吐槽大笑，或者去运动出汗", dir: { E: 3, S: 2 }, traits: { active: 3 } },
+                    { label: "D", text: "整理房间、泡澡，让环境彻底安静下来", dir: { NE: 3, NW: 2 }, traits: { stable: 2, soulmate: 1 } }
+                ]
+            },
+            {
+                tag: "第六宫 · 灵魂吸引力法则",
+                text: "6. 你通常更容易被哪种气质的人吸引？",
+                options: [
+                    { label: "A", text: "沉稳内敛、有主见、自带靠谱安全感", dir: { NW: 3, NE: 2 }, traits: { stable: 3, soulmate: 1 } },
+                    { label: "B", text: "明朗大方、热情感染力强、爱笑阳光", dir: { E: 3, S: 2 }, traits: { active: 3, romance: 1 } },
+                    { label: "C", text: "清冷文艺、有独特想法、不随波逐流", dir: { N: 3, W: 2 }, traits: { soulmate: 3, romance: 1 } },
+                    { label: "D", text: "随和包容、生活气息浓、让人觉得好相处", dir: { SE: 3, SW: 2 }, traits: { romance: 2, stable: 2 } }
+                ]
+            },
+            {
+                tag: "第七宫 · 未知探索反应",
+                text: "7. 在陌生城市迷路时，你通常会怎么做？",
+                options: [
+                    { label: "A", text: "边走边逛，说不定能发现惊喜小店", dir: { SE: 3, E: 2 }, traits: { romance: 2, active: 2 } },
+                    { label: "B", text: "立刻打开地图导航，精准找到目的地", dir: { NW: 3, NE: 1 }, traits: { stable: 2, active: 1 } },
+                    { label: "C", text: "问问路边看起来友善的人或店员", dir: { S: 3, SW: 2 }, traits: { active: 2, stable: 1 } },
+                    { label: "D", text: "找个高处或地标辨别方向再做决定", dir: { N: 2, W: 2, NW: 1 }, traits: { soulmate: 3 } }
+                ]
+            },
+            {
+                tag: "第八宫 · 气象与心境共鸣",
+                text: "8. 下列哪一种天气最符合你理想中的恋爱氛围？",
+                options: [
+                    { label: "A", text: "晴朗微风，晨光明媚，树影摇曳", dir: { E: 3, SE: 2 }, traits: { active: 2, romance: 2 } },
+                    { label: "B", text: "细雨绵绵，空气清新，共撑一把伞", dir: { N: 3, SE: 1 }, traits: { romance: 3, soulmate: 1 } },
+                    { label: "C", text: "晚霞绚丽，橘子海日落，晚风温柔", dir: { W: 3, S: 2 }, traits: { romance: 3 } },
+                    { label: "D", text: "秋高气爽，天高云淡，阳光暖洋洋", dir: { NE: 3, NW: 2, SW: 1 }, traits: { stable: 3 } }
+                ]
+            },
+            {
+                tag: "第九宫 · 缘分降临路径",
+                text: "9. 你直觉自己的缘分更倾向于以哪种方式降临？",
+                options: [
+                    { label: "A", text: "朋友聚会、饭局或熟人牵线介绍", dir: { SW: 3, S: 2 }, traits: { stable: 2, active: 1 } },
+                    { label: "B", text: "工作学习、行业交流或共同兴趣圈子", dir: { NW: 3, NE: 2, E: 1 }, traits: { soulmate: 2, stable: 2 } },
+                    { label: "C", text: "旅途、出差、展览或日常通勤路上", dir: { E: 3, W: 2 }, traits: { active: 2, romance: 2 } },
+                    { label: "D", text: "看似毫无交集的奇妙偶然瞬间", dir: { SE: 3, N: 2 }, traits: { romance: 3, soulmate: 1 } }
+                ]
+            },
+            {
+                tag: "第十宫 · 心意信物隐喻",
+                text: "10. 如果你的另一半带着一份见面礼出现，你最心动的是？",
+                options: [
+                    { label: "A", text: "亲手做的美食或一封手写小卡片", dir: { SW: 3, SE: 2 }, traits: { romance: 2, stable: 2 } },
+                    { label: "B", text: "一束鲜花或极具审美品味的小物件", dir: { W: 3, SE: 1 }, traits: { romance: 3 } },
+                    { label: "C", text: "一张演唱会门票、展览票或短途车票", dir: { S: 3, E: 2 }, traits: { active: 3, romance: 1 } },
+                    { label: "D", text: "刚好解决你近期困扰的实用贴心好物", dir: { NE: 3, NW: 2 }, traits: { stable: 3 } }
+                ]
+            },
+            {
+                tag: "第十一宫 · 磨合与沟通频率",
+                text: "11. 当你们意见不合时，你希望对方怎么做？",
+                options: [
+                    { label: "A", text: "冷静沟通，讲道理的同时也顾及情绪", dir: { NW: 3, W: 2 }, traits: { soulmate: 2, stable: 2 } },
+                    { label: "B", text: "先哄一哄、逗你开心，缓和气氛再聊", dir: { SE: 3, SW: 2 }, traits: { romance: 2, stable: 2 } },
+                    { label: "C", text: "给彼此一点独处冷静时间，避免冲动", dir: { N: 3, NE: 2 }, traits: { soulmate: 3 } },
+                    { label: "D", text: "坦诚直率表达想法，当场把问题解决", dir: { S: 3, E: 2 }, traits: { active: 3 } }
+                ]
+            },
+            {
+                tag: "第十二宫 · 命运节奏掌控",
+                text: "12. 你对“未来与未知”的态度更接近哪一种？",
+                options: [
+                    { label: "A", text: "充满好奇，喜欢主动探索新鲜感", dir: { E: 3, S: 2 }, traits: { active: 3 } },
+                    { label: "B", text: "保持谨慎，更喜欢踏实可控的节奏", dir: { NE: 3, NW: 2 }, traits: { stable: 3 } },
+                    { label: "C", text: "顺其自然，相信船到桥头自然直", dir: { SW: 2, N: 2, SE: 1 }, traits: { soulmate: 2, stable: 1 } },
+                    { label: "D", text: "既期待惊喜又会默默做好准备", dir: { W: 3, SE: 2 }, traits: { romance: 2, soulmate: 1 } }
+                ]
+            },
+            {
+                tag: "第十三宫 · 听觉疗愈频率",
+                text: "13. 下列哪种环境白噪音最能让你感到安心与放松？",
+                options: [
+                    { label: "A", text: "海浪拍岸或清晨风吹树叶的沙沙声", dir: { E: 3, SE: 2 }, traits: { romance: 2, active: 1 } },
+                    { label: "B", text: "咖啡机运作、翻书页或轻柔的爵士乐", dir: { W: 3, SE: 1 }, traits: { romance: 3, soulmate: 1 } },
+                    { label: "C", text: "城市傍晚的车流声与远处热闹的人声", dir: { S: 3, SW: 2 }, traits: { active: 2, stable: 2 } },
+                    { label: "D", text: "雨滴敲打窗户或壁炉木柴轻响的声音", dir: { N: 3, NE: 2 }, traits: { soulmate: 2, stable: 2 } }
+                ]
+            },
+            {
+                tag: "第十四宫 · 长久羁绊基石",
+                text: "14. 你认为一段能走得很远的关系里，最重要的是？",
+                options: [
+                    { label: "A", text: "共同成长、彼此成就的向上步调", dir: { E: 2, NW: 3 }, traits: { active: 2, soulmate: 2 } },
+                    { label: "B", text: "琐碎日常里润物细无声的温柔陪伴", dir: { SW: 3, NE: 2 }, traits: { stable: 3 } },
+                    { label: "C", text: "灵魂深处的信任、尊重与审美共鸣", dir: { N: 3, W: 2 }, traits: { soulmate: 3 } },
+                    { label: "D", text: "永远保持对彼此的好奇心与新鲜感", dir: { S: 3, SE: 2 }, traits: { romance: 2, active: 2 } }
+                ]
+            },
+            {
+                tag: "第十五宫 · 终极心动定格",
+                text: "15. 最后，闭上眼想像一个画面，哪一幕最让你心动？",
+                options: [
+                    { label: "A", text: "黄昏时分，在街角转角处正好遇到对方回头看你", dir: { W: 3, SE: 2 }, traits: { romance: 3 } },
+                    { label: "B", text: "热闹人群中，对方穿过人海走到你身边递来饮品", dir: { S: 3, E: 2 }, traits: { active: 3, romance: 1 } },
+                    { label: "C", text: "旅途中并肩坐在窗边，看着窗外风景轻声聊天", dir: { N: 3, NW: 2 }, traits: { soulmate: 3 } },
+                    { label: "D", text: "熟悉的日常里，对方为你留了一盏灯或热好宵夜", dir: { SW: 3, NE: 2 }, traits: { stable: 3 } }
+                ]
+            }
+        ];
+
+        /* ==========================================================================
+           二、八方位完整深度解析数据库 (8 Distinct Rich Results)
+           ========================================================================== */
+        const RESULTS_DATA = {
+            E: {
+                direction: "正东方",
+                elementBadge: "✦ 五行木属性 · 震宫破晓之位 ✦",
+                poeticTitle: "破晓春风与并肩同行者",
+                verse: "“青龙启明，万物向阳而生。你的正缘藏在晨光初照的方向，带着少年般的清澈与蓬勃生命力，与你在奔赴热爱的路上不期而遇。”",
+                keywords: ["#朝气阳光", "#并肩成长", "#一见倾心", "#行动派恋人", "#破晓之光"],
+                angle: 90,
+                coordTitle: "星盘坐标定盘：正东 90° 震宫位",
+                coordSummary: "主生发、希望、新生与行动力。代表你将在充满活力、向上的生活轨迹中与对方产生强磁场共振。",
+                geography: [
+                    "在东方星象学中，<strong>正东方属木，对应八卦中的「震宫」</strong>，象征旭日东升、草木抽芽与一切崭新的开始。这个方位意味着你的另一半绝不是停留在原地等待的人，而是带着晨光般的朝气主动走进你生命里的「破局者」。",
+                    "投射到现实地理空间中，<strong>你所在城市偏东的新兴文创园区、沿江东岸步道、朝东落地窗的精品咖啡馆，或是你向东出发的短途高铁/自驾路线</strong>，都是极易触发正缘磁场的能量场。甚至在日常通勤中，你每天早上迎着朝阳前行的方向，就隐藏着与TA同频的轨迹。"
+                ],
+                persona: [
+                    { label: "外貌与第一眼气质", desc: "身形挺拔舒展，眉眼清亮有神，笑起来极具感染力，给人干净、清爽、不油腻的「少年感」或「元气感」。" },
+                    { label: "日常穿搭风格", desc: "偏爱简约利落的休闲风、运动混搭或清爽的浅色系（白、浅蓝、薄荷绿），注重舒适度与质感，身上常有淡淡的柑橘或草木清香。" },
+                    { label: "核心性格底色", desc: "坦荡直率、行动力极强，遇到问题习惯正面迎击而非内耗。情绪恢复快，像一个小太阳，总能用乐观把你从低落里拉出来。" },
+                    { label: "职业与圈层倾向", desc: "多集中在互联网创意、设计策划、体育健康、新媒体或自主创业等充满变化与活力的领域。" }
+                ],
+                scenes: [
+                    { title: "运动场馆、户外徒步或骑行路线", desc: "在清晨的公园跑道、羽毛球馆或周末郊外徒步队伍里，你们可能因为一次借水、拼场或顺路搭话而迅速破冰。" },
+                    { title: "跨城旅行的东行列车或新开业的潮流空间", desc: "当你离开熟悉的舒适圈，去探索一家新开的买手店、快闪展或向东的城市旅行时，TA往往就在你身旁不远处。" },
+                    { title: "朋友组织的户外露营或桌游破冰局", desc: "在大家还略显拘谨的时候，那个主动活跃气氛、自然递给你饮料并接住你话题的人，极有可能就是TA。" }
+                ],
+                relationship: [
+                    "你们的爱情不是静止的温室花朵，而是一场<strong>「并肩看遍世界风景的冒险」</strong>。在一起后，你们会一起打卡无数新鲜体验，互相鼓励去成为更好的自己，彼此既是恋人，也是最默契的「人生最佳拍档」。",
+                    "<strong>灵魂契合点：</strong>你们都讨厌拖泥带水，相处起来毫无猜忌成本，有什么话摊开讲清楚反而越吵越亲密。<strong>磨合小提醒：</strong>TA有时思维跳跃太快、略显粗线条，需要你偶尔温柔地拉一拉缰绳，把浪漫落到生活细节里。"
+                ],
+                lucky: { color: "青柠绿 / 晨曦白", time: "清晨 7:00-9:00", item: "帆布包 / 运动水杯" },
+                advice: [
+                    { title: "把活动半径向东拓展", desc: "周末尝试去城市东边的街区逛逛，或者选择靠东边窗户的位置坐下，主动接收生发之气的加持。" },
+                    { title: "保持开放的「微社交姿态」", desc: "出门时少戴降噪耳机，多参加兴趣社群、户外活动，你的明朗笑容就是吸引TA走过来的最强信号。" },
+                    { title: "遇到心动果断给反馈", desc: "正东方缘分讲究「趁热打铁」，如果遇到聊得来的人，不妨大方发起下一次邀约，别让犹豫错过火花。" }
+                ]
+            },
+
+            SE: {
+                direction: "东南方",
+                elementBadge: "✦ 五行木属性 · 巽宫和风之位 ✦",
+                poeticTitle: "温柔和风与文艺浪漫家",
+                verse: "“巽风拂柳，花影摇曳生香。你的正缘藏在东南方的温润微风里，带着恰到好处的细腻与审美，在某个不经意的转角与你温柔相撞。”",
+                keywords: ["#氛围感恋人", "#温柔细腻", "#审美同频", "#转角遇见爱", "#治愈系"],
+                angle: 135,
+                coordTitle: "星盘坐标定盘：东南 135° 巽宫位",
+                coordSummary: "主风雅、交流、艺术与顺遂。代表一段如春风拂面般自然、充满浪漫巧合与精神愉悦的缘分。",
+                geography: [
+                    "在易理星象中，<strong>东南方属阴木，对应八卦中的「巽宫」</strong>，象征和煦的春风、蔓延的藤蔓与灵动的沟通。这里的缘分不带压迫感，而是像微风一样无孔不入，悄无声息地吹进你的心扉。",
+                    "现实地理坐标上，<strong>充满文艺气息的梧桐老街、临水而建的滨江步道、花店与独立书店聚集的东南街区，或是温暖湿润的南方海滨城市</strong>，都是你与TA磁场高度重合的福地。那些有绿植环绕、光线柔和的半开放空间最易孕育你们的故事。"
+                ],
+                persona: [
+                    { label: "外貌与第一眼气质", desc: "五官柔和精致，眼神带着温柔的笑意，谈吐文雅有礼，整个人散发着一种「如沐春风」的亲和力与书卷气。" },
+                    { label: "日常穿搭风格", desc: "极具个人审美，擅长叠穿与色彩呼应，偏爱亚麻、针织等柔软材质，常佩戴有设计感的配饰（如银饰、复古腕表或香氛）。" },
+                    { label: "核心性格底色", desc: "共情能力极强，非常懂得察言观色与照顾他人情绪，浪漫且有仪式感，能记住你随口提过的小喜好。" },
+                    { label: "职业与圈层倾向", desc: "常见于文化传媒、视觉艺术、花艺咖啡、教育咨询、品牌公关或自由撰稿等注重审美与表达的行业。" }
+                ],
+                scenes: [
+                    { title: "独立咖啡馆、书店或花艺手作沙龙", desc: "你们可能同时伸手去拿同一本书，或者因为夸赞对方桌上的饮品与小物而开启一段长达数小时的畅聊。" },
+                    { title: "小众音乐现场、艺术展或文创市集", desc: "在共同欣赏一幅画作或驻足听街头歌手演唱时，不经意间的对视会成为彼此心里反复回味的电影镜头。" },
+                    { title: "雨天屋檐下或通勤路上的便利店", desc: "一场突如其来的阵雨打乱了原本的节奏，却恰好把两个同样喜欢浪漫的人留在了同一个屋檐下。" }
+                ],
+                relationship: [
+                    "你们的相处就像一部<strong>「高分文艺爱情电影」</strong>，日常里充满了碎碎念的分享、深夜的音乐互推、以及纪念日里精心准备的小惊喜。TA能精准接住你所有的敏感与小情绪，让你觉得「被人真正懂了」。",
+                    "<strong>灵魂契合点：</strong>三观与审美高度一致，哪怕只是在路边散步压马路，也能聊出无限乐趣。<strong>磨合小提醒：</strong>双方都比较顾及彼此感受，有时容易把委屈藏在心里，学会坦率表达需求会让感情更加坚固。"
+                ],
+                lucky: { color: "鼠尾草绿 / 柔雾粉", time: "午后 15:00-17:00", item: "木质调香水 / 随身笔记本" },
+                advice: [
+                    { title: "多去有水与绿植的文艺街区", desc: "周末午后去城市东南方向的创意街区、植物园或临水咖啡馆走走，你的松弛感最能吸引同类。" },
+                    { title: "在社交平台分享你的审美日常", desc: "发一张拍得好看的晚霞、书摘或探店照片，这会成为TA主动给你点赞留言的最佳切入点。" },
+                    { title: "留意身边那个「特别懂你」的人", desc: "东南方的缘分往往始于高频的精神交流，那个总能秒回你奇思妙想的人，其实早已对你心动。" }
+                ]
+            },
+
+            S: {
+                direction: "正南方",
+                elementBadge: "✦ 五行火属性 · 离宫盛夏之位 ✦",
+                poeticTitle: "炽热星火与双向奔赴者",
+                verse: "“朱雀展翼，离火明耀四方。你的正缘在正南方的璀璨灯火处，带着毫不掩饰的偏爱与热忱，穿过人海坚定地走向你。”",
+                keywords: ["#热烈偏爱", "#双向奔赴", "#宿命感", "#高甜互动", "#魅力四射"],
+                angle: 180,
+                coordTitle: "星盘坐标定盘：正南 180° 离宫位",
+                coordSummary: "主光明、热情、吸引与绽放。代表一段电光火石般心动、充满激情与浓烈爱意的正缘。",
+                geography: [
+                    "在八方位星象中，<strong>正南方属火，对应八卦中的「离宫」</strong>，象征正午的艳阳、夏夜的烟火与人类最纯粹炽热的情感。这个方位的缘分绝不拖泥带水，一旦相遇便是天雷勾动地火般的强烈吸引。",
+                    "现实地理坐标上，<strong>城市正南方的繁华商圈、灯光璀璨的美食夜市、Livehouse演出现场、影院剧院，或是气候温暖热情的南方度假胜地</strong>，都是点燃你们缘分火花的绝佳舞台。灯光越明亮、人气越旺盛的地方，你的桃花能量越强。"
+                ],
+                persona: [
+                    { label: "外貌与第一眼气质", desc: "五官立体明艳，人群中辨识度极高，眼神炙热坦诚，自带「焦点气场」与极强的异性吸引力。" },
+                    { label: "日常穿搭风格", desc: "时尚感敏锐，敢于尝试亮眼单品或剪裁利落的服饰，无论是精致都市风还是街头潮流风都能轻松驾驭。" },
+                    { label: "核心性格底色", desc: "敢爱敢恨、热情大方，喜欢一个人会表现得非常明显。行动力满分，会用实打实的陪伴和偏爱把你宠成小孩。" },
+                    { label: "职业与圈层倾向", desc: "多见于演艺传媒、市场营销、时尚美业、餐饮主理人、活动策划或销售管理等高能量社交领域。" }
+                ],
+                scenes: [
+                    { title: "朋友生日派对、聚餐饭局或婚礼现场", desc: "在觥筹交错的热闹氛围中，TA会越过人群第一眼锁定你，并主动找借口坐到你身边照顾你。" },
+                    { title: "演唱会、音乐节或热闹的夜经济街区", desc: "在大家一起欢呼合唱、情绪最饱满的时刻，并肩站在旁边的TA会用同样的热情点燃你的心跳。" },
+                    { title: "兴趣社团比赛或高能量的线下社交活动", desc: "当你在某个领域自信发光时，那个毫不吝啬为你鼓掌、眼神里充满欣赏的人就是你的正缘信号。" }
+                ],
+                relationship: [
+                    "你们的爱情是<strong>「高甜偶像剧照进现实」</strong>，在一起后每天都充满了新鲜感与荷尔蒙。TA会带你体验最热闹的人间烟火，在朋友面前大方介绍你，给你足足的偏爱与存在感。",
+                    "<strong>灵魂契合点：</strong>双方都能给予对方极高的情绪价值，快乐会被放大十倍。<strong>磨合小提醒：</strong>火象能量旺盛时偶尔会因为一点小事急躁，只要一方先服软给个拥抱，矛盾瞬间就会烟消云散。"
+                ],
+                lucky: { color: "珊瑚橘 / 烈焰红", time: "傍晚 19:00-21:00", item: "金属质感配饰 / 太阳镜" },
+                advice: [
+                    { title: "勇敢赴约，别拒绝热闹的社交局", desc: "近期朋友喊你出去吃饭、看演出或聚会时千万别宅在家里，你的正缘就藏在人群的欢笑声里。" },
+                    { title: "大胆展现你的个人魅力与自信", desc: "换个新发型或穿上最衬气色的衣服，当你自信绽放时，正南方的「离火」磁场会自动把TA吸引过来。" },
+                    { title: "享受被偏爱的感觉", desc: "当TA热烈地向你靠近时，不必过度试探或退缩，大方接住这份真诚的热情吧。" }
+                ]
+            },
+
+            SW: {
+                direction: "西南方",
+                elementBadge: "✦ 五行土属性 · 坤宫厚德之位 ✦",
+                poeticTitle: "人间烟火与温暖归宿",
+                verse: "“坤厚载物，温润滋养万物。你的正缘在西南方的万家灯火里，带着踏实治愈的烟火气，成为你往后余生最安心的港湾。”",
+                keywords: ["#温暖治愈", "#烟火气息", "#情绪稳定", "#细水长流", "#灵魂港湾"],
+                angle: 225,
+                coordTitle: "星盘坐标定盘：西南 225° 坤宫位",
+                coordSummary: "主包容、滋养、家庭与厚重。代表一段如温水般妥帖、充满生活质感与长久陪伴的正缘。",
+                geography: [
+                    "在东方星象中，<strong>西南方属阴土，对应八卦中的「坤宫」</strong>，象征大地母亲般的包容、丰收的田野与温暖的归宿。这个方位的缘分没有虚无缥缈的套路，只有实实在在的陪伴与「把日子过成诗」的踏实感。",
+                    "现实地理坐标上，<strong>充满烟火气的老城区美食街、口碑极佳的社区小馆、生鲜市集、家居生活馆，或是你居住地西南方向的温馨街区</strong>，都是与你缘分共振的核心地带。在充满食物香气与生活温度的地方，最容易遇到那个对的人。"
+                ],
+                persona: [
+                    { label: "外貌与第一眼气质", desc: "面相温润和善，眼神真诚无害，嘴角常带微笑，给人一种「一见如故、特别好相处」的亲切感与安全感。" },
+                    { label: "日常穿搭风格", desc: "偏爱大地色系（米白、燕麦、卡其、焦糖色），注重面料的柔软舒适，居家感与得体度兼具，让人忍不住想靠近。" },
+                    { label: "核心性格底色", desc: "情绪极其稳定、包容心强，懂得倾听且从不随便评判他人。特别会照顾人，往往还拥有一手好厨艺或极佳的生活品味。" },
+                    { label: "职业与圈层倾向", desc: "多见于医疗健康、教育培优、餐饮烘焙、家居设计、人力资源或财务管理等充满人情味与稳定性的行业。" }
+                ],
+                scenes: [
+                    { title: "烟火气十足的宝藏餐厅、烘焙坊或超市", desc: "在排队等位一家网红小馆，或是超市挑选水果食材时，你们可能因为互相推荐口味而结下奇妙缘分。" },
+                    { title: "熟人介绍、家庭聚会或宠物友好公园", desc: "通过靠谱长辈、挚友的真诚牵线，或者在遛狗逗猫的社区公园里，你们会发现彼此的生活习惯惊人地合拍。" },
+                    { title: "志愿公益活动或生活技能兴趣班", desc: "在烘焙课、陶艺坊或社区邻里活动中，那个默默帮大家整理工具、细心周到的身影就是你的心动对象。" }
+                ],
+                relationship: [
+                    "你们的感情是<strong>「一屋两人，三餐四季」</strong>的最佳写照。在一起后，你再也不用一个人硬扛所有压力，下班回家有一盏暖灯、一顿热饭，生病时有人端水递药，所有的焦虑都会被TA温柔抚平。",
+                    "<strong>灵魂契合点：</strong>双方都看重真诚与长久，把彼此放进未来的规划里，越相处越觉得离不开对方。<strong>磨合小提醒：</strong>日子安稳后别忘了偶尔制造一点浪漫仪式感，保持恋爱的新鲜心跳。"
+                ],
+                lucky: { color: "燕麦奶咖 / 暖杏黄", time: "傍晚 17:30-19:30", item: "香薰蜡烛 / 陶瓷马克杯" },
+                advice: [
+                    { title: "多去感受真实的人间烟火", desc: "下班后别总点外卖，去城市西南边的老街小馆坐坐，或者逛逛花鸟鱼虫市场，缘分就在烟火气里。" },
+                    { title: "不要抗拒靠谱朋友的真诚介绍", desc: "西南方「坤土」主贵人牵线，如果身边信得过的朋友想给你介绍对象，不妨抱着交朋友的心态去见一面。" },
+                    { title: "展现你柔软真实的一面", desc: "在TA面前无需刻意伪装强大，你偶尔的小迷糊与真实情绪，反而最能激发TA的保护欲。" }
+                ]
+            },
+
+            W: {
+                direction: "正西方",
+                elementBadge: "✦ 五行金属性 · 兑宫落霞之位 ✦",
+                poeticTitle: "橘子海日落与浪漫知音",
+                verse: "“白虎衔霞，兑泽生辉映月。你的正缘在正西方的绝美黄昏里，带着优雅的审美品味与幽默灵魂，与你共赴一场浪漫邂逅。”",
+                keywords: ["#浪漫知音", "#高颜值审美", "#幽默风趣", "#日落邂逅", "#质感生活"],
+                angle: 270,
+                coordTitle: "星盘坐标定盘：正西 270° 兑宫位",
+                coordSummary: "主喜悦、言谈、艺术与收获。代表一段充满欢声笑语、审美共鸣与优雅质感的浪漫正缘。",
+                geography: [
+                    "在星象八卦中，<strong>正西方属阴金，对应「兑宫」</strong>，象征金秋的硕果、绚烂的日落晚霞以及人与人之间愉悦的言谈交流。「兑」字本义即为喜悦，预示着你的另一半会为你带来极高的精神愉悦与浪漫体验。",
+                    "现实地理坐标上，<strong>城市正西方的美术馆、音乐厅、复古爵士酒吧、可以看到绝美日落的西岸观景台或天台餐厅</strong>，都是你与TA磁场高度契合的浪漫坐标。黄昏日落时分，是正西方桃花能量最盛的黄金时刻。"
+                ],
+                persona: [
+                    { label: "外貌与第一眼气质", desc: "五官精致耐看，自带优雅贵气或复古文艺滤镜，声音好听有磁性，举手投足间尽显好教养与高级感。" },
+                    { label: "日常穿搭风格", desc: "审美在线，偏爱法式复古、轻奢极简或有质感的剪裁单品，擅长用丝巾、腕表、香水等细节提升整体格调。" },
+                    { label: "核心性格底色", desc: "风趣幽默、很会聊天，懂得把生活过得精致有趣。内心有自己的原则与浪漫坚持，既能陪你聊哲学艺术，也能陪你吃路边摊。" },
+                    { label: "职业与圈层倾向", desc: "多见于艺术设计、音乐影视、外企商务、珠宝时尚、法律咨询或高端酒店文旅等注重品质与沟通的领域。" }
+                ],
+                scenes: [
+                    { title: "美术馆展览、独立电影院或复古黑胶酒吧", desc: "在散场后的微醺晚风里，或者同一幅画作前的驻足瞬间，你们会因为对同一部作品的独到见解而相见恨晚。" },
+                    { title: "黄昏时分的西岸江边、天台餐厅或咖啡馆", desc: "当你们同时举起手机拍摄同一片橘子海晚霞时，一个微笑和一句搭讪就能开启一段浪漫故事。" },
+                    { title: "高质感的行业沙龙、品酒会或读书分享会", desc: "在思想碰撞的社交场合中，那个发言优雅风趣、频频向你投来欣赏目光的人，正悄悄向你靠近。" }
+                ],
+                relationship: [
+                    "你们的爱情是<strong>「势均力敌的浪漫共舞」</strong>，相处时永远不会觉得无聊，因为你们有聊不完的话题和接不完的梗。TA懂得欣赏你的独特之处，也会用满满的仪式感把每个平凡日子点缀得闪闪发光。",
+                    "<strong>灵魂契合点：</strong>对生活品质与精神世界有着同样的追求，相处既体面又松弛。<strong>磨合小提醒：</strong>双方都有一点小傲娇，遇到小矛盾时别太较真面子，一句幽默的台阶就能化解所有隔阂。"
+                ],
+                lucky: { color: "香槟金 / 暮光紫", time: "黄昏 17:00-19:00", item: "复古腕表 / 耳机" },
+                advice: [
+                    { title: "把握黄金日落时分的户外时光", desc: "傍晚五点到七点之间，多去城市正西方的江边、公园或露天餐吧走走，落日余晖会为你带来意想不到的桃花。" },
+                    { title: "多参与艺术与文化类线下活动", desc: "看展、听音乐会、看话剧不仅能滋养你的灵魂，也是正西方「兑金」正缘最常出没的高频场景。" },
+                    { title: "用幽默与真诚回应缘分", desc: "当对方开启话题时，大方展示你的机智与风趣，你们的爱情往往始于一次愉快的深度对话。" }
+                ]
+            },
+
+            NW: {
+                direction: "西北方",
+                elementBadge: "✦ 五行金属性 · 乾宫星辰之位 ✦",
+                poeticTitle: "沉稳山岳与强强联合者",
+                verse: "“乾天行健，星河辽阔高远。你的正缘在西北方的晴空之下，带着成熟笃定的格局与担当，为你撑起一片稳固而闪耀的天空。”",
+                keywords: ["#成熟稳重", "#慕强契合", "#格局担当", "#双向成就", "#顶级安全感"],
+                angle: 315,
+                coordTitle: "星盘坐标定盘：西北 315° 乾宫位",
+                coordSummary: "主刚健、格局、远见与引领。代表一位成熟可靠、有事业心与人生智慧的高质量伴侣。",
+                geography: [
+                    "在东方星象学中，<strong>西北方属阳金，对应八卦中的「乾宫」</strong>，象征高远的天空、巍峨的高原以及坚定不移的领导力与担当。这个方位的缘分自带「稳重与崇拜感」，TA不仅能做你的恋人，更能成为你人生路上的引路人与坚实后盾。",
+                    "现实地理坐标上，<strong>城市西北方向的商务金融中心、高端写字楼群、大学城与科研院所、或是壮阔的高原山川与古都名城</strong>，都是与你缘分共振的能量场。越是专业、理性、追求卓越的场所，越容易遇见这位「灵魂强音」。"
+                ],
+                persona: [
+                    { label: "外貌与第一眼气质", desc: "气场沉稳干练，眼神坚定锐利，身姿挺拔，带着一种「经历过世事后的从容与笃定」，极具成熟魅力。" },
+                    { label: "日常穿搭风格", desc: "讲究质感与得体，偏爱衬衫、西装外套、风衣或剪裁考究的经典款式，配色以黑白灰、藏青等沉稳色调为主。" },
+                    { label: "核心性格底色", desc: "责任感爆棚、做事有规划、言出必行。在外面是独当一面的强者，但在你面前却会展现出罕见的耐心与温柔。" },
+                    { label: "职业与圈层倾向", desc: "多见于科技研发、金融投资、企业管理、建筑工程、医疗专家或高校学者等高专业度领域。" }
+                ],
+                scenes: [
+                    { title: "工作出差、行业峰会或专业技能进修课堂", desc: "在共同攻克一个项目、参加高端论坛或学习提升的场合里，你们会因为彼此的专业度与见解而产生强烈惺惺相惜。" },
+                    { title: "机场贵宾厅、高铁商务座或自驾远行途中", desc: "在奔赴远方的旅途间隙，一次礼貌的互助或对同一本书、同一份资讯的关注，会悄然拉近你们的距离。" },
+                    { title: "高尔夫球场、健身房或安静的精品茶室", desc: "在自律运动或静心品茗的时刻，那个专注克制、气度不凡的身影会让你忍不住多看几眼。" }
+                ],
+                relationship: [
+                    "你们的爱情是<strong>「顶峰相见的强强联合」</strong>，在一起后你们会共同进步、彼此赋能。遇到人生重大抉择时，TA总能给你提出一针见血的建议，帮你挡住外面的风雨，让你既有底气去闯，也有退路可依。",
+                    "<strong>灵魂契合点：</strong>三观高度同频，崇尚独立与尊重，彼此的欣赏是感情最牢固的基石。<strong>磨合小提醒：</strong>TA有时忙于事业会显得不够细腻，多用温柔撒娇代替冷战沟通，会让TA瞬间化身宠妻/宠夫狂魔。"
+                ],
+                lucky: { color: "深海蓝 / 铂金灰", time: "上午 9:00-11:00", item: "钢笔 / 质感皮具" },
+                advice: [
+                    { title: "专注提升自己，你若盛开蝴蝶自来", desc: "西北方「乾金」讲究磁场同频，当你把精力放在事业进阶与自我成长上时，同等级的优质正缘自会现身。" },
+                    { title: "多去城市西北向的商务与文化高地", desc: "图书馆、科技园区、学术讲座或城市西北侧的开阔公园，都是提升遇见率的好去处。" },
+                    { title: "在TA面前适当示弱与表达崇拜", desc: "强者最渴望被理解与需要，一句真诚的认可和适时的依赖，就能融化TA理性的外壳。" }
+                ]
+            },
+
+            N: {
+                direction: "正北方",
+                elementBadge: "✦ 五行水属性 · 坎宫静水之位 ✦",
+                poeticTitle: "深海静水与灵魂共鸣者",
+                verse: "“玄武潜渊，静水流深致远。你的正缘在正北方的静谧夜色里，带着通透清冷的智慧与深情，跨越喧嚣与你灵魂相认。”",
+                keywords: ["#灵魂共鸣", "#智性恋天花板", "#深情专一", "#精神世界", "#细水长流"],
+                angle: 0,
+                coordTitle: "星盘坐标定盘：正北 0° 坎宫位",
+                coordSummary: "主智慧、深邃、潜藏与专一。代表一段超越表面喧嚣、直抵灵魂深处的「智性恋」正缘。",
+                geography: [
+                    "在东方星象学中，<strong>正北方属水，对应八卦中的「坎宫」</strong>，象征深邃的大海、静谧的夜空与人类最深沉的智慧。正北方的缘分不张扬、不浮躁，外表看似波澜不惊，内里却藏着如深海般汹涌而专一的深情。",
+                    "现实地理坐标上，<strong>城市正北方的图书馆、博物馆、静谧湖畔、温泉度假区，或是拥有雪景与开阔海岸的北方城市</strong>，都是你与TA产生宿命连接的能量场。越是安静、远离喧嚣的空间，越能听见彼此灵魂的回响。"
+                ],
+                persona: [
+                    { label: "外貌与第一眼气质", desc: "气质清冷疏离，皮肤白皙或轮廓分明，眼神深邃有故事感，自带一种「生人勿近但熟人极暖」的反差魅力。" },
+                    { label: "日常穿搭风格", desc: "偏爱冷淡风、极简主义或暗色系穿搭，注重剪裁与细节质感，不喜欢花哨堆砌，自带高级清冷滤镜。" },
+                    { label: "核心性格底色", desc: "洞察力极强、思想深邃，不喜欢无效社交。一旦认定一个人就会极其专一长情，把所有的温柔与偏爱都只留给你。" },
+                    { label: "职业与圈层倾向", desc: "多见于科研技术、数据分析、心理学、文学出版、独立建筑师或金融精算等需要深度思考的领域。" }
+                ],
+                scenes: [
+                    { title: "深夜书店、图书馆自习区或小众电影沙龙", desc: "在万籁俱寂的阅读或观影时刻，你们可能因为借阅同一本冷门书籍或在影评区偶遇而展开深度交流。" },
+                    { title: "湖畔散步、雨夜咖啡馆或线上兴趣同好圈", desc: "一段始于深夜长谈或思想碰撞的文字交流，会让你们惊讶地发现彼此竟是世上另一个自己。" },
+                    { title: "冬季旅行、滑雪场或北方的海边小镇", desc: "在清冷凛冽的空气里，那个为你递上一杯热饮、安静陪你看风景的人，正在悄悄走进你的心底。" }
+                ],
+                relationship: [
+                    "你们的爱情是<strong>「世间难觅的灵魂知己」</strong>，不需要刻意找话题，哪怕两个人各自看书听歌待在同一个房间里，空气里都流淌着默契与安心。TA能看穿你所有的伪装，给你最深沉的庇护。",
+                    "<strong>灵魂契合点：</strong>精神高度契合，相互尊重彼此的独立空间，感情如同陈年佳酿越久越醇。<strong>磨合小提醒：</strong>双方有时都习惯把想法闷在心里，多一点主动的拥抱与直白的情话，会让爱意更加流动。"
+                ],
+                lucky: { color: "静谧蓝 / 珍珠白", time: "夜晚 21:00-23:00", item: "银质饰品 / 蓝牙耳机" },
+                advice: [
+                    { title: "留出独处与深度思考的空间", desc: "正北方「坎水」在静谧中生发，周末去城市北边的湖畔公园或图书馆待一待，你的安静气质最能吸引TA。" },
+                    { title: "大胆表达你独特的观点与喜好", desc: "不要为了迎合大众而隐藏你的小众爱好，你的与众不同正是TA在人海中认出你的唯一暗号。" },
+                    { title: "给慢热的感情多一点耐心", desc: "正北方的缘分如静水深流，不追求一时的轰轰烈烈，一旦升温便是余生不离不弃。" }
+                ]
+            },
+
+            NE: {
+                direction: "东北方",
+                elementBadge: "✦ 五行土属性 · 艮宫山岳之位 ✦",
+                poeticTitle: "笃定守护与焕新重逢者",
+                verse: "“艮山稳重，冬尽春生万物。你的正缘在东北方的坚实守候里，带着坦诚幽默与极致靠谱，陪你告别过去、开启全新篇章。”",
+                keywords: ["#极致靠谱", "#幽默治愈", "#稳稳的幸福", "#日久生情", "#人生新篇"],
+                angle: 45,
+                coordTitle: "星盘坐标定盘：东北 45° 艮宫位",
+                coordSummary: "主止静、转折、忠诚与新生。代表一段在人生转折点出现、如山岳般坚定守护你的正缘。",
+                geography: [
+                    "在易理星象中，<strong>东北方属阳土，对应八卦中的「艮宫」</strong>，处于冬春交替、旧岁向新岁过渡的神奇节点，象征「止于至善、蓄势待发」。这个方位的缘分往往出现在你告别过往迷茫、准备开启新生活的关键时刻。",
+                    "现实地理坐标上，<strong>城市东北方向的山麓公园、新兴科技文化社区、体育运动中心、舒适的居家生活街区，或是爽朗大气的北方城市</strong>，都是你与TA磁场高度契合的福地。稳重而充满生机的环境最易催生你们的缘分。"
+                ],
+                persona: [
+                    { label: "外貌与第一眼气质", desc: "身形结实可靠，眉眼端正大气，带着一种「天塌下来有我顶着」的踏实感，笑起来又带着憨厚或幽默的亲切。" },
+                    { label: "日常穿搭风格", desc: "偏爱实用主义与高品质基础款，干净整洁、利落大方，不喜欢浮夸造型，给人极强的信任感与生活质感。" },
+                    { label: "核心性格底色", desc: "忠诚专一、重承诺、讲义气，对外人略显慢热稳重，但对自己在乎的人却异常细心护短，甚至有点反差萌的冷幽默。" },
+                    { label: "职业与圈层倾向", desc: "多见于工程技术、实体产业、教育管理、医疗公职、物流供应链或户外运动等脚踏实地的行业。" }
+                ],
+                scenes: [
+                    { title: "搬家、换工作或开启新兴趣课程的转折期", desc: "当你进入一个新环境、新社群时，那个热心帮你熟悉情况、耐心解答疑问的人，极有可能就是你的命中注定。" },
+                    { title: "登山徒步、健身房或社区运动角", desc: "在需要坚持与耐力的运动场景里，你们会因为互相鼓励、一起打卡而慢慢走近，日久生情。" },
+                    { title: "老友重聚或同事跨部门协作", desc: "或许你们原本就处在同一个大圈子里，在某次共同完成任务或聚会聊天后，突然发现对方身上宝藏般的闪光点。" }
+                ],
+                relationship: [
+                    "你们的爱情是<strong>「山岳般稳固的双向守护」</strong>，没有患得患失的焦虑，也没有无休止的猜疑。TA会用实际行动把你的生活打理得井井有条，在你迷茫时给你最理性的分析与最坚定的支持。",
+                    "<strong>灵魂契合点：</strong>价值观高度务实真诚，相处越久越能发现对方的可靠与可爱。<strong>磨合小提醒：</strong>TA有时比较直男/直女思维，不太会说甜言蜜语，学会看见TA行动里的爱，你们会幸福得让人羡慕。"
+                ],
+                lucky: { color: "大地棕 / 暖阳黄", time: "清晨 5:00-7:00", item: "智能手表 / 舒适运动鞋" },
+                advice: [
+                    { title: "勇敢断舍离，迎接人生新阶段", desc: "东北方「艮宫」主除旧布新，彻底放下过去不值得的人和事，腾出心里的位置，正缘立刻就会出现。" },
+                    { title: "多去城市东北侧的山林公园或新街区", desc: "周末去爬爬山、呼吸新鲜空气，稳重的山岳磁场能帮你快速沉淀心情，吸引同样踏实优质的伴侣。" },
+                    { title: "用真诚与耐心培育日久生情", desc: "别急着在第一眼就下定论，多给身边那个慢热、靠谱的人几次深入交流的机会。" }
+                ]
+            }
+        };
+
+        /* ==========================================================================
+           三、状态管理与核心交互逻辑
+           ========================================================================== */
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(QUESTIONS.length).fill(null);
+
+        // 切换视图函数
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            const target = document.getElementById(viewId);
+            if (target) {
+                target.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // 开始测试
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(QUESTIONS.length).fill(null);
+            switchView('view-quiz');
+            renderQuestion();
+        }
+
+        // 渲染当前题目
+        function renderQuestion() {
+            const q = QUESTIONS[currentQuestionIndex];
+            const total = QUESTIONS.length;
+
+            // 更新顶部进度与按钮状态
+            document.getElementById('q-current').textContent = currentQuestionIndex + 1;
+            document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+            document.getElementById('btn-prev').disabled = currentQuestionIndex === 0;
+
+            // 更新题目文本
+            document.getElementById('q-dimension-tag').textContent = q.tag;
+            document.getElementById('q-title').textContent = q.text;
+
+            // 渲染选项列表
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                if (userAnswers[currentQuestionIndex] === idx) {
+                    btn.classList.add('selected');
+                }
+                btn.innerHTML = `
+                    <span class="option-letter">${opt.label}</span>
+                    <span>${opt.text}</span>
+                `;
+                btn.onclick = () => selectOption(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        // 选择选项并自动平滑跳转下一题
+        function selectOption(optionIdx) {
+            userAnswers[currentQuestionIndex] = optionIdx;
+
+            // 视觉选中反馈
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach((b, i) => {
+                if (i === optionIdx) b.classList.add('selected');
+                else b.classList.remove('selected');
+            });
+
+            // 延迟 280ms 跳转，提升点击确认感
+            setTimeout(() => {
+                if (currentQuestionIndex < QUESTIONS.length - 1) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                } else {
+                    startCalculation();
+                }
+            }, 280);
+        }
+
+        // 返回上一题
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        // 仪式感推演过渡动画
+        function startCalculation() {
+            switchView('view-calc');
+            const statusText = document.getElementById('calc-status-text');
+            const steps = [
+                "正在校准你的八方位五行能量磁场...",
+                "正在解析 15 组潜意识时空偏好信号...",
+                "正在匹配你的专属正缘画像与邂逅坐标..."
+            ];
+
+            let stepIdx = 0;
+            const interval = setInterval(() => {
+                stepIdx++;
+                if (stepIdx < steps.length) {
+                    statusText.style.opacity = 0;
+                    setTimeout(() => {
+                        statusText.textContent = steps[stepIdx];
+                        statusText.style.opacity = 1;
+                    }, 200);
+                }
+            }, 750);
+
+            setTimeout(() => {
+                clearInterval(interval);
+                calculateAndRenderResult();
+            }, 2400);
+        }
+
+        // 核心计分算法与报告生成
+        function calculateAndRenderResult() {
+            const dirScores = { E: 0, SE: 0, S: 0, SW: 0, W: 0, NW: 0, N: 0, NE: 0 };
+            const traitScores = { active: 0, romance: 0, stable: 0, soulmate: 0 };
+
+            userAnswers.forEach((ansIdx, qIdx) => {
+                if (ansIdx !== null) {
+                    const chosenOpt = QUESTIONS[qIdx].options[ansIdx];
+                    // 累加八方位权重
+                    for (const [dirKey, val] of Object.entries(chosenOpt.dir)) {
+                        dirScores[dirKey] += val;
+                    }
+                    // 累加四维特质权重
+                    for (const [traitKey, val] of Object.entries(chosenOpt.traits)) {
+                        traitScores[traitKey] += val;
+                    }
+                }
+            });
+
+            // 寻找最高分方位（若遇平分，结合主导特质维度进行精准决胜）
+            let bestDir = 'E';
+            let maxScore = -1;
+            const traitTieBreaker = {
+                E: traitScores.active + traitScores.romance * 0.5,
+                SE: traitScores.romance + traitScores.soulmate * 0.5,
+                S: traitScores.active * 1.2 + traitScores.romance * 0.3,
+                SW: traitScores.stable * 1.2 + traitScores.romance * 0.3,
+                W: traitScores.romance * 1.1 + traitScores.soulmate * 0.4,
+                NW: traitScores.stable * 0.8 + traitScores.soulmate * 0.7,
+                N: traitScores.soulmate * 1.2 + traitScores.romance * 0.3,
+                NE: traitScores.stable * 1.1 + traitScores.active * 0.4
+            };
+
+            for (const dirKey of Object.keys(dirScores)) {
+                const effectiveScore = dirScores[dirKey] + (traitTieBreaker[dirKey] * 0.05);
+                if (effectiveScore > maxScore) {
+                    maxScore = effectiveScore;
+                    bestDir = dirKey;
+                }
+            }
+
+            const data = RESULTS_DATA[bestDir];
+
+            // 1. 填充头部签文与标签
+            document.getElementById('res-element-badge').textContent = data.elementBadge;
+            document.getElementById('res-direction').textContent = data.direction;
+            document.getElementById('res-poetic-title').textContent = data.poeticTitle;
+            document.getElementById('res-verse').textContent = data.verse;
+
+            const kwContainer = document.getElementById('res-keywords');
+            kwContainer.innerHTML = data.keywords.map(k => `<span class="keyword-tag">${k}</span>`).join('');
+
+            // 2. 设置迷你罗盘指针角度与坐标说明
+            document.getElementById('res-coord-title').textContent = data.coordTitle;
+            document.getElementById('res-coord-summary').textContent = data.coordSummary;
+
+            // 3. 计算并渲染四维缘分能量分布条（归一化至 68% - 98% 的视觉高燃区间）
+            const maxPossibleTrait = 32;
+            const normalizePct = (raw) => Math.min(98, Math.max(68, Math.round(65 + (raw / maxPossibleTrait) * 33)));
+
+            const dimensions = [
+                { name: "主动奔赴指数", val: normalizePct(traitScores.active) },
+                { name: "浪漫心动指数", val: normalizePct(traitScores.romance) },
+                { name: "烟火安定指数", val: normalizePct(traitScores.stable) },
+                { name: "灵魂契合指数", val: normalizePct(traitScores.soulmate) }
+            ];
+
+            const energyContainer = document.getElementById('res-energy-bars');
+            energyContainer.innerHTML = dimensions.map(d => `
+                <div class="energy-row">
+                    <div class="energy-meta">
+                        <span class="energy-name">${d.name}</span>
+                        <span class="energy-val">${d.val}%</span>
+                    </div>
+                    <div class="energy-track">
+                        <div class="energy-fill" style="width: 0%" data-target="${d.val}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 4. 渲染地理意象
+            document.getElementById('res-geography').innerHTML = data.geography.map(p => `<p>${p}</p>`).join('');
+
+            // 5. 渲染人物画像
+            document.getElementById('res-persona').innerHTML = data.persona.map(item => `
+                <div class="persona-item">
+                    <span class="persona-label">✦ ${item.label}</span>
+                    <span class="persona-desc">${item.desc}</span>
+                </div>
+            `).join('');
+
+            // 6. 渲染高概率邂逅场景
+            document.getElementById('res-scenes').innerHTML = data.scenes.map((s, idx) => `
+                <div class="scene-item">
+                    <span class="scene-num">${idx + 1}</span>
+                    <div class="scene-content">
+                        <strong>${s.title}</strong>
+                        <span>${s.desc}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // 7. 渲染相处模式与契合点
+            document.getElementById('res-relationship').innerHTML = data.relationship.map(p => `<p>${p}</p>`).join('');
+
+            // 8. 渲染开运锦囊与行动指南
+            document.getElementById('res-lucky-pills').innerHTML = `
+                <div class="lucky-pill">
+                    <small>专属开运色</small>
+                    <strong>${data.lucky.color}</strong>
+                </div>
+                <div class="lucky-pill">
+                    <small>高能桃花时段</small>
+                    <strong>${data.lucky.time}</strong>
+                </div>
+                <div class="lucky-pill">
+                    <small>缘分幸运物</small>
+                    <strong>${data.lucky.item}</strong>
+                </div>
+            `;
+
+            document.getElementById('res-advice').innerHTML = data.advice.map((a, idx) => `
+                <div class="scene-item">
+                    <span class="scene-num">${idx + 1}</span>
+                    <div class="scene-content">
+                        <strong>${a.title}</strong>
+                        <span>${a.desc}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // 切换到结果页并触发动画
+            switchView('view-result');
+
+            setTimeout(() => {
+                // 旋转迷你罗盘指针到目标方位角
+                const needle = document.getElementById('res-needle-group');
+                if (needle) {
+                    needle.style.transform = `rotate(${data.angle}deg)`;
+                }
+                // 能量条展开动画
+                document.querySelectorAll('.energy-fill').forEach(bar => {
+                    bar.style.width = bar.getAttribute('data-target');
+                });
+            }, 150);
+        }
+
+        // 复制分享结果签文（兼容 iframe 剪贴板）
+        function shareResult() {
+            const dir = document.getElementById('res-direction').textContent;
+            const title = document.getElementById('res-poetic-title').textContent;
+            const verse = document.getElementById('res-verse').textContent;
+            const shareText = `🔮【星盘寻缘测算结果】\n我的另一半正缘方位在：【${dir}】—— ${title}！\n${verse}\n✨ 快来看看你的正缘藏在哪个方向吧！`;
+
+            const textArea = document.createElement("textarea");
+            textArea.value = shareText;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("✦ 专属方位签文已复制，快去分享给好友吧！");
+            } catch (err) {
+                showToast("✦ 请直接截图保存你的专属正缘报告！");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // 显示轻量提示框
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2800);
+        }
+
+        // 重新测试
+        function restartQuiz() {
+            const needle = document.getElementById('res-needle-group');
+            if (needle) needle.style.transform = 'rotate(0deg)';
+            switchView('view-cover');
+        }
+    </script>
+</body>
+</html>
