@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小狮子 Leo 英语启蒙工作台 - PRD V1.0 原型</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* 自定义字体与低龄友好柔美动效 */
+    body {
+      font-family: 'Fredoka', 'Noto Sans SC', sans-serif;
+      background-color: #FAFAF9;
+      color: #334155;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 马卡龙柔和渐变与立体按钮质感 */
+    .btn-bubbly {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.08);
+    }
+    .btn-bubbly:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    /* 浮动与呼吸动画 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .animate-pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 3px solid #FDA4AF;
+      animation: pulseRing 1.5s infinite;
+    }
+
+    /* 录音波形动画 */
+    @keyframes waveBar {
+      0%, 100% { height: 10px; }
+      50% { height: 32px; }
+    }
+    .wave-bar {
+      width: 5px;
+      background: #FB7185;
+      border-radius: 9999px;
+      animation: waveBar 0.6s ease-in-out infinite;
+    }
+
+    /* 彩带飘落动画 */
+    @keyframes confettiDrop {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(180px) rotate(360deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      animation: confettiDrop 1.4s ease-out forwards;
+    }
+
+    /* 隐藏滚动条保留滑动 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#FFFDF9] selection:bg-yellow-200">
+
+  <!-- 休息保护提醒遮罩（对齐 PRD 6.2 使用保护） -->
+  <div id="restOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl border-4 border-[#6EE7B7]">
+      <div class="text-7xl mb-3 animate-float">🦁💤</div>
+      <h2 class="text-2xl font-black text-slate-800 mb-2">小眼睛休息一下吧！</h2>
+      <p id="restReasonText" class="text-slate-600 text-base leading-relaxed mb-6">
+        你已经连续学习了 <span class="font-bold text-emerald-600">10 分钟</span>，真是个爱学习的小朋友！远眺窗外看看绿树，喝口水再来闯关吧~
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="resetTimerAndContinue()" class="btn-bubbly px-6 py-3.5 rounded-2xl bg-[#6EE7B7] text-emerald-950 font-bold text-base">
+          我休息好了，继续学习
+        </button>
+        <button onclick="switchRole('parent')" class="btn-bubbly px-5 py-3.5 rounded-2xl bg-slate-100 text-slate-600 font-bold text-sm">
+          家长调整时长
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 首次定级小测试弹窗（对齐 PRD 2.1 用户分层与定级） -->
+  <div id="placementModal" class="fixed inset-0 z-40 hidden bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-[#FDE047] relative overflow-hidden">
+      <div class="flex items-center justify-between mb-4">
+        <span class="px-3.5 py-1.5 rounded-full bg-[#FEF9C3] text-amber-800 font-bold text-sm">🎯 小狮子趣味定级小测试</span>
+        <button onclick="closePlacementModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 font-bold hover:bg-slate-200">✕</button>
+      </div>
+      <div id="placementContent"></div>
+    </div>
+  </div>
+
+  <!-- 错词本 & 磨耳朵儿歌弹窗（对齐 PRD 3.5 & 4.1） -->
+  <div id="toolboxModal" class="fixed inset-0 z-40 hidden bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl border-4 border-[#7DD3FC] overflow-hidden">
+      <div class="p-5 bg-[#F0F9FF] border-b border-sky-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span id="toolboxIcon" class="text-3xl">📒</span>
+          <h3 id="toolboxTitle" class="text-xl font-black text-slate-800">我的错词小本本</h3>
+        </div>
+        <button onclick="closeToolboxModal()" class="w-10 h-10 rounded-full bg-white text-slate-500 font-bold shadow-sm hover:bg-slate-50">✕</button>
+      </div>
+      <div id="toolboxBody" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 顶部全局导航与状态栏（对齐 PRD 5.1 & 6.1 同小程序角色切换） -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-amber-100 px-3 sm:px-6 py-2.5 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 左侧：卡通 IP 头像 + 定级徽标 -->
+      <div class="flex items-center gap-2.5">
+        <div onclick="leoSpeak('嗨！我是小狮子 Leo，今天我们一起快乐学英语吧！')" class="cursor-pointer w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#FEF9C3] border-2 border-[#FDE047] flex items-center justify-center text-2xl sm:text-3xl shadow-sm hover:scale-105 transition">
+          🦁
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-base sm:text-lg text-slate-800 tracking-tight">Leo 英语启蒙台</h1>
+            <button onclick="openPlacementModal()" title="点击重新定级" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F0F9FF] text-sky-700 border border-sky-200 hover:bg-sky-100 transition flex items-center gap-1">
+              <span id="levelBadgeText">🌱 入门级</span>
+              <span class="text-[10px] opacity-70">重测</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">小学一、二年级听说认读工作台 · V1.0</p>
+        </div>
+      </div>
+
+      <!-- 中间/右侧状态指标：星星数 + 学习计时器 + 角色切换 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 累计星星 -->
+        <div class="px-3 py-1.5 rounded-2xl bg-[#FEF9C3] border border-[#FDE047] flex items-center gap-1.5 shadow-xs">
+          <span class="text-base sm:text-lg">⭐</span>
+          <span id="starCount" class="font-black text-amber-800 text-sm sm:text-base">12</span>
+        </div>
+
+        <!-- 今日学习计时（带保护阈值提示） -->
+        <div onclick="triggerRestPreview()" title="点击测试休息提醒保护" class="cursor-pointer px-3 py-1.5 rounded-2xl bg-[#ECFDF5] border border-[#6EE7B7] flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-800">
+          <span>⏱️</span>
+          <span id="timerDisplay">00:00</span>
+          <span class="text-[11px] text-emerald-600 hidden md:inline">/ <span id="limitDisplay">10</span>m</span>
+        </div>
+
+        <!-- 学生模式 / 家长视图 一键角色切换 -->
+        <div class="bg-slate-100 p-1 rounded-2xl flex items-center border border-slate-200">
+          <button id="btnRoleStudent" onclick="switchRole('student')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-800 shadow-xs">
+            👦 学生端
+          </button>
+          <button id="btnRoleParent" onclick="switchRole('parent')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 hover:text-slate-800">
+            👨‍👩‍👧 家长端
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 学生端工作台视图 ==================== -->
+  <main id="studentView" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+
+    <!-- 小狮子 Leo 气泡语音引导条 + 快捷工具（错词本 / 磨耳朵儿歌 / 家长推送任务） -->
+    <section class="bg-white rounded-3xl p-3.5 sm:p-4 border-2 border-[#FEF9C3] shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 flex-1">
+        <div id="leoAvatarStage" class="w-12 h-12 rounded-2xl bg-[#FEF9C3] flex items-center justify-center text-3xl shrink-0 animate-float select-none">
+          🦁
+        </div>
+        <div class="bg-[#FFFBEB] border border-amber-200/80 rounded-2xl px-4 py-2.5 flex-1 relative">
+          <p id="leoSpeechBubble" class="text-sm sm:text-base font-bold text-slate-700 leading-snug">
+            小朋友你好呀！点击下方关卡开始今天的英语探险吧，不用着急，慢慢听、大胆读~
+          </p>
+        </div>
+      </div>
+
+      <!-- 快捷入口按钮组：错词本、磨耳朵儿歌、语速开关 -->
+      <div class="flex flex-wrap items-center gap-2 justify-end">
+        <!-- 语速切换：常速 1.0x / 慢速 0.65x -->
+        <button id="speedToggleBtn" onclick="toggleSpeechRate()" class="btn-bubbly px-3.5 py-2 rounded-2xl bg-[#F0F9FF] border border-[#7DD3FC] text-sky-800 font-bold text-xs sm:text-sm flex items-center gap-1.5">
+          <span>🐢/🐇</span>
+          <span id="speedLabel">常速 1.0x</span>
+        </button>
+
+        <!-- 错词本按钮 -->
+        <button onclick="openWrongWordsModal()" class="btn-bubbly px-3.5 py-2 rounded-2xl bg-[#FFF1F2] border border-[#FDA4AF] text-rose-800 font-bold text-xs sm:text-sm flex items-center gap-1.5 relative">
+          <span>📒 错词本</span>
+          <span id="wrongWordBadge" class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black">2</span>
+        </button>
+
+        <!-- 磨耳朵儿歌按钮 -->
+        <button onclick="openSongsModal()" class="btn-bubbly px-3.5 py-2 rounded-2xl bg-[#ECFDF5] border border-[#6EE7B7] text-emerald-800 font-bold text-xs sm:text-sm flex items-center gap-1.5">
+          <span>🎵 磨耳朵儿歌</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 家长推送的待复习提醒横幅（当家长在家长端推送任务时激活） -->
+    <div id="parentTaskBanner" class="hidden bg-gradient-to-r from-[#FEF9C3] via-[#F0F9FF] to-[#ECFDF5] border-2 border-[#7DD3FC] rounded-3xl p-3.5 px-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">💌</span>
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-sky-700 bg-white px-2 py-0.5 rounded-full">爸爸妈妈的小任务</span>
+          <p id="parentTaskText" class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">请重点复习「动物 Animals」主题与错词本单词哦！</p>
+        </div>
+      </div>
+      <button onclick="startParentAssignedReview()" class="btn-bubbly px-4 py-2 rounded-2xl bg-[#7DD3FC] text-sky-950 font-bold text-sm">
+        立即开始复习 →
+      </button>
+    </div>
+
+    <!-- 四大核心学习模块 Tab 导航（大按钮、高辨识图标） -->
+    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+      <button onclick="switchTab('map')" id="tabBtn-map" class="tab-btn btn-bubbly p-3 sm:p-3.5 rounded-3xl border-2 border-[#FDE047] bg-[#FEF9C3] text-amber-950 font-black text-sm sm:text-base flex items-center justify-center gap-2">
+        <span class="text-xl sm:text-2xl">🗺️</span>
+        <span>闯关地图</span>
+      </button>
+      <button onclick="switchTab('words')" id="tabBtn-words" class="tab-btn btn-bubbly p-3 sm:p-3.5 rounded-3xl border-2 border-slate-200 bg-white text-slate-600 font-black text-sm sm:text-base flex items-center justify-center gap-2">
+        <span class="text-xl sm:text-2xl">🎴</span>
+        <span>主题单词</span>
+      </button>
+      <button onclick="switchTab('speaking')" id="tabBtn-speaking" class="tab-btn btn-bubbly p-3 sm:p-3.5 rounded-3xl border-2 border-slate-200 bg-white text-slate-600 font-black text-sm sm:text-base flex items-center justify-center gap-2">
+        <span class="text-xl sm:text-2xl">🎙️</span>
+        <span>口语跟读</span>
+      </button>
+      <button onclick="switchTab('dialogue')" id="tabBtn-dialogue" class="tab-btn btn-bubbly p-3 sm:p-3.5 rounded-3xl border-2 border-slate-200 bg-white text-slate-600 font-black text-sm sm:text-base flex items-center justify-center gap-2">
+        <span class="text-xl sm:text-2xl">🎭</span>
+        <span>情景对话</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1：闯关地图（学习路径 + 徽章墙） ==================== -->
+    <div id="tabPanel-map" class="tab-panel flex flex-col gap-5">
+      <!-- 卡通蛇形闯关地图 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-amber-100 shadow-xs relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+              <span>🌈</span> 启蒙探险闯关地图
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">每关只需 5 分钟，完成「看图识词 → 短句跟读 → 情景小对话」即可点亮星星！</p>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-2xl bg-[#ECFDF5] text-emerald-800 font-bold text-xs sm:text-sm border border-[#6EE7B7]">
+            今日进度：已完成 2 / 6 主题
+          </span>
+        </div>
+
+        <!-- 蛇形主题关卡网格 -->
+        <div id="mapNodesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 relative">
+          <!-- JS 动态渲染 6 大主题关卡卡片 -->
+        </div>
+      </div>
+
+      <!-- 激励徽章与卡片收集墙（对齐 PRD 3.4 激励体系） -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-sky-100 shadow-xs">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+            <span>🏅</span> 我的荣誉徽章墙
+          </h3>
+          <span class="text-xs font-bold text-slate-400">已解锁 3 / 5 枚</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="p-3.5 rounded-2xl bg-[#FEF9C3] border-2 border-[#FDE047] text-center">
+            <div class="text-3xl mb-1">🌟</div>
+            <div class="font-bold text-sm text-amber-950">初露锋芒</div>
+            <div class="text-[11px] text-amber-700">首次完成定级</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#ECFDF5] border-2 border-[#6EE7B7] text-center">
+            <div class="text-3xl mb-1">🦁</div>
+            <div class="font-bold text-sm text-emerald-950">勇敢开口奖</div>
+            <div class="text-[11px] text-emerald-700">完成 5 次跟读</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F0F9FF] border-2 border-[#7DD3FC] text-center">
+            <div class="text-3xl mb-1">🐾</div>
+            <div class="font-bold text-sm text-sky-950">动物好朋友</div>
+            <div class="text-[11px] text-sky-700">动物主题全通关</div>
+          </div>
+          <div id="badgeClearWrong" class="p-3.5 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 text-center opacity-60">
+            <div class="text-3xl mb-1 grayscale">🧹</div>
+            <div class="font-bold text-sm text-slate-600">错词清零王</div>
+            <div class="text-[11px] text-slate-400">清空错词本解锁</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 text-center opacity-60">
+            <div class="text-3xl mb-1 grayscale">🔥</div>
+            <div class="font-bold text-sm text-slate-600">连续打卡7天</div>
+            <div class="text-[11px] text-slate-400">已连续学习 3 天</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2：主题单词学习（多感官认读 + 趣味游戏） ==================== -->
+    <div id="tabPanel-words" class="tab-panel hidden flex-col gap-4">
+      <!-- 顶部主题选择胶囊栏 + 模式切换（认读卡片 / 趣味闯关游戏） -->
+      <div class="bg-white rounded-3xl p-4 border-2 border-emerald-100 flex flex-wrap items-center justify-between gap-3">
+        <div id="topicPills" class="flex flex-wrap gap-2">
+          <!-- JS 动态渲染主题按钮 -->
+        </div>
+        <div class="flex bg-slate-100 p-1 rounded-2xl">
+          <button id="wordSubModeLearn" onclick="setWordSubMode('learn')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-white text-emerald-800 shadow-xs transition">
+            📖 看图识词
+          </button>
+          <button id="wordSubModeGame" onclick="setWordSubMode('game')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-500 hover:text-slate-800 transition">
+            🎮 听音闯关小游戏
+          </button>
+        </div>
+      </div>
+
+      <!-- 子视图 A：看图识词多感官大卡片 -->
+      <div id="wordLearnContainer" class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-amber-100 shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between mb-4">
+          <span id="wordProgressText" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm">第 1 / 6 个单词</span>
+          <span id="wordIntervalTag" class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 font-bold text-xs">📅 间隔记忆：今日新词</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <!-- 左侧：超大卡通插画卡片（点击即可发音） -->
+          <div onclick="speakCurrentWord()" class="md:col-span-5 cursor-pointer group bg-gradient-to-b from-[#FEF9C3]/60 to-[#F0F9FF]/60 rounded-3xl p-6 sm:p-8 border-4 border-[#FDE047] flex flex-col items-center justify-center text-center hover:scale-[1.02] transition relative">
+            <div id="wordVisualEmoji" class="text-8xl sm:text-9xl mb-4 drop-shadow-sm group-hover:scale-110 transition">🐱</div>
+            <span class="px-3 py-1 rounded-full bg-white/90 text-slate-500 text-xs font-bold shadow-xs">👆 点图片听发音</span>
+          </div>
+
+          <!-- 右侧：单词、音标/自然拼读提示、简短生活例句、大按钮控制 -->
+          <div class="md:col-span-7 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-baseline gap-3 mb-1">
+                <h2 id="wordEnglish" class="text-4xl sm:text-5xl font-black text-slate-800 tracking-wide">cat</h2>
+                <span id="wordPhonics" class="px-3 py-1 rounded-xl bg-[#ECFDF5] text-emerald-700 font-bold text-sm">自然拼读：c - a - t</span>
+              </div>
+              <p id="wordChinese" class="text-xl sm:text-2xl font-bold text-slate-500 mb-4">小猫</p>
+
+              <!-- 简短生活例句盒子 -->
+              <div class="bg-[#F0F9FF] border-2 border-[#7DD3FC]/60 rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-bold text-sky-600 mb-1">💬 生活小短句</div>
+                  <p id="wordSentenceEn" class="text-lg sm:text-xl font-black text-slate-800">I see a cute cat.</p>
+                  <p id="wordSentenceCn" class="text-sm text-slate-500">我看见一只可爱的小猫。</p>
+                </div>
+                <button onclick="speakCurrentSentence()" class="btn-bubbly w-12 h-12 rounded-2xl bg-[#7DD3FC] text-sky-950 flex items-center justify-center text-2xl shrink-0" title="朗读例句">
+                  🔊
+                </button>
+              </div>
+            </div>
+
+            <!-- 底部超大操作按钮区（遵循低龄大按钮、少文字原则） -->
+            <div class="grid grid-cols-3 gap-3 pt-2">
+              <button onclick="prevWord()" class="btn-bubbly py-3.5 px-3 rounded-2xl bg-slate-100 text-slate-700 font-black text-sm sm:text-base">
+                ⬅️ 上一个
+              </button>
+              <button onclick="speakCurrentWord()" class="btn-bubbly py-3.5 px-3 rounded-2xl bg-[#FDE047] text-amber-950 font-black text-sm sm:text-base flex items-center justify-center gap-1.5">
+                <span>🔊</span> 听发音
+              </button>
+              <button onclick="nextWord()" class="btn-bubbly py-3.5 px-3 rounded-2xl bg-[#6EE7B7] text-emerald-950 font-black text-sm sm:text-base">
+                下一个 ➡️
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子视图 B：听音选图 / 看图选词游戏化复习（对齐 PRD 3.1.2 & 3.4 正向反馈） -->
+      <div id="wordGameContainer" class="hidden bg-white rounded-3xl p-5 sm:p-8 border-2 border-[#7DD3FC] shadow-xs relative overflow-hidden">
+        <div id="confettiStage" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <span class="px-3.5 py-1.5 rounded-full bg-[#F0F9FF] text-sky-800 font-black text-sm">🎯 听音辨图小挑战</span>
+          <span id="gameScorePill" class="px-3.5 py-1.5 rounded-full bg-[#FEF9C3] text-amber-800 font-bold text-sm">本轮已答对：0 题</span>
+        </div>
+
+        <!-- 题目提示区 -->
+        <div class="text-center max-w-md mx-auto mb-6">
+          <p class="text-sm font-bold text-slate-500 mb-3">请仔细听小狮子的发音，选出正确的图片卡片：</p>
+          <button onclick="playGamePromptAudio()" class="btn-bubbly mx-auto px-7 py-4 rounded-3xl bg-[#FDE047] border-2 border-amber-300 text-amber-950 font-black text-xl flex items-center justify-center gap-3">
+            <span class="text-3xl">🔊</span>
+            <span id="gameTargetWordDisplay">点击听单词</span>
+          </button>
+        </div>
+
+        <!-- 3张大卡片选项 -->
+        <div id="gameOptionsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+          <!-- JS 动态渲染 3 个大选项 -->
+        </div>
+
+        <!-- 温和反馈横幅（无红叉、无扣分） -->
+        <div id="gameFeedbackBox" class="hidden mt-6 max-w-xl mx-auto p-4 rounded-2xl text-center font-bold text-base"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3：口语跟读练习（长句拆分 + 录音回放 + 无打分鼓励） ==================== -->
+    <div id="tabPanel-speaking" class="tab-panel hidden flex-col gap-4">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-[#FDA4AF]/60 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+              <span>🎙️</span> 快乐开口跟读屋
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">开口保护机制：不限时、不打分，先点单个单词听发音，再连起来大声读！</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="changeSpeakingSentence(-1)" class="btn-bubbly px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">上一句</button>
+            <button onclick="changeSpeakingSentence(1)" class="btn-bubbly px-3.5 py-2 rounded-2xl bg-[#F0F9FF] text-sky-800 font-bold text-sm">换一句 ➡️</button>
+          </div>
+        </div>
+
+        <!-- 情景配图 + 长句拆分词块（对齐 PRD 3.2.1 长句拆分跟读） -->
+        <div class="bg-gradient-to-br from-[#FFF1F2]/70 via-[#FFFDF9] to-[#FEF9C3]/60 rounded-3xl p-5 sm:p-7 border-2 border-rose-100 mb-6">
+          <div class="flex flex-col sm:flex-row items-center gap-4 mb-5">
+            <div id="speakSceneEmoji" class="text-6xl sm:text-7xl bg-white p-4 rounded-3xl shadow-xs border border-rose-100">🍎</div>
+            <div class="text-center sm:text-left">
+              <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">👇 点击任意单词可单独听读（逐词拆分）</span>
+              <div id="speakWordChips" class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
+                <!-- JS 动态生成逐词按钮 -->
+              </div>
+              <p id="speakSentenceCn" class="text-slate-500 font-bold text-base mt-3">我喜欢吃红苹果。</p>
+            </div>
+          </div>
+
+          <!-- 整句示范 + 录音 + 回放 三大操作按钮 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-3 border-t border-rose-100/80">
+            <!-- 1. 听标准示范 -->
+            <button onclick="playSpeakingModel()" class="btn-bubbly py-4 px-4 rounded-2xl bg-[#7DD3FC] text-sky-950 font-black text-base flex items-center justify-center gap-2">
+              <span class="text-2xl">🔊</span>
+              <span>1. 听标准示范</span>
+            </button>
+
+            <!-- 2. 按住/点击录音 -->
+            <button id="recordActionBtn" onclick="toggleRecording()" class="btn-bubbly relative py-4 px-4 rounded-2xl bg-[#FDA4AF] text-rose-950 font-black text-base flex items-center justify-center gap-2">
+              <span id="recordBtnIcon" class="text-2xl">🎤</span>
+              <span id="recordBtnText">2. 点击开始跟读</span>
+            </button>
+
+            <!-- 3. 听我的录音回放 -->
+            <button id="playMyRecordBtn" onclick="playUserRecording()" disabled class="btn-bubbly py-4 px-4 rounded-2xl bg-slate-100 text-slate-400 font-black text-base flex items-center justify-center gap-2 disabled:opacity-60">
+              <span class="text-2xl">🎧</span>
+              <span>3. 听我的声音</span>
+            </button>
+          </div>
+
+          <!-- 录音动态波形提示条 -->
+          <div id="recordingWaveBox" class="hidden mt-5 bg-white rounded-2xl p-4 border-2 border-rose-200 flex items-center justify-center gap-4">
+            <div class="flex items-center gap-1.5 h-8">
+              <div class="wave-bar" style="animation-delay:0.0s"></div>
+              <div class="wave-bar" style="animation-delay:0.15s"></div>
+              <div class="wave-bar" style="animation-delay:0.3s"></div>
+              <div class="wave-bar" style="animation-delay:0.1s"></div>
+              <div class="wave-bar" style="animation-delay:0.25s"></div>
+            </div>
+            <span class="font-black text-rose-600 text-sm sm:text-base">正在认真听你读英语... 读完点击按钮结束~</span>
+          </div>
+
+          <!-- 鼓励式反馈卡片（绝不出现分数与红叉，对齐 PRD 3.2.1） -->
+          <div id="speakEncourageBox" class="hidden mt-5 bg-[#ECFDF5] border-2 border-[#6EE7B7] rounded-2xl p-4 flex items-center gap-3">
+            <span class="text-4xl">🦁🌟</span>
+            <div>
+              <div id="speakEncourageTitle" class="font-black text-emerald-900 text-base sm:text-lg">太棒啦！声音真响亮，读得很清楚！</div>
+              <div class="text-xs sm:text-sm text-emerald-700">你可以点击「3. 听我的声音」对比一下和小狮子的发音像不像哦~ (+1 ⭐)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4：生活情景对话（4步引导 + 关键词替换） ==================== -->
+    <div id="tabPanel-dialogue" class="tab-panel hidden flex-col gap-4">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-[#6EE7B7]/70 shadow-xs">
+        <!-- 顶部情景选择器 + 4步引导进度条 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex gap-2">
+            <button onclick="selectScenario(0)" id="scenBtn-0" class="btn-bubbly px-4 py-2 rounded-2xl bg-[#6EE7B7] text-emerald-950 font-black text-sm">
+              🐾 情景1：认识小动物
+            </button>
+            <button onclick="selectScenario(1)" id="scenBtn-1" class="btn-bubbly px-4 py-2 rounded-2xl bg-slate-100 text-slate-600 font-black text-sm">
+              🎒 情景2：挑选彩文具
+            </button>
+          </div>
+
+          <!-- 4步学习引导标签（对齐 PRD 3.3.2） -->
+          <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+            <button onclick="setDialogueStep(1)" id="dStep-1" class="px-3 py-1.5 rounded-xl bg-amber-300 text-amber-950">① 完整听</button>
+            <button onclick="setDialogueStep(2)" id="dStep-2" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500">② 逐句读</button>
+            <button onclick="setDialogueStep(3)" id="dStep-3" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500">③ 角色扮演</button>
+            <button onclick="setDialogueStep(4)" id="dStep-4" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500">④ 换词练习</button>
+          </div>
+        </div>
+
+        <!-- 卡通剧场舞台区 -->
+        <div class="bg-gradient-to-b from-[#F0F9FF] to-[#ECFDF5]/60 rounded-3xl p-4 sm:p-6 border-2 border-sky-100">
+          <div class="flex items-center justify-between mb-4">
+            <span id="dialogueStepGuide" class="text-sm font-black text-sky-800 bg-white px-3.5 py-1.5 rounded-full shadow-xs">
+              步骤 ①：点击「播放整段对话」，先听听小狮子 Leo 和小兔 Mimi 在聊什么吧！
+            </span>
+            <button onclick="playFullDialogue()" class="btn-bubbly px-4 py-2 rounded-2xl bg-[#FDE047] text-amber-950 font-black text-sm flex items-center gap-1.5">
+              <span>▶️</span> 播放整段对话
+            </button>
+          </div>
+
+          <!-- 对话气泡列表 -->
+          <div id="dialogueBubblesContainer" class="flex flex-col gap-4 my-4">
+            <!-- JS 动态生成双角色对话气泡 -->
+          </div>
+
+          <!-- 步骤④：关键词替换控制台（对齐 PRD 3.3.2 句型替换练习） -->
+          <div id="keywordSwapBox" class="mt-5 bg-white rounded-2xl p-4 border-2 border-[#FDE047]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="font-black text-sm sm:text-base text-slate-800">🪄 魔法句型替换（点一点，换个词说说看）：</span>
+              <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">核心句型：<span id="corePatternText">It's a cat.</span></span>
+            </div>
+            <div id="swapOptionsContainer" class="flex flex-wrap gap-2.5">
+              <!-- JS 动态渲染可替换词汇按钮 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 家长端视图（同页面一键切换，对齐 PRD 第6章） ==================== -->
+  <main id="parentView" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 flex-col gap-5">
+    <!-- 顶部家长端提示条 -->
+    <div class="bg-[#F0F9FF] border-2 border-[#7DD3FC] rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">👨‍👩‍👧</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-800">家长陪伴与学情看板</h2>
+          <p class="text-xs sm:text-sm text-slate-600">无需独立账号，随时查看宝贝的启蒙进度、控制防沉迷时长并定制复习重点。</p>
+        </div>
+      </div>
+      <button onclick="switchRole('student')" class="btn-bubbly px-4 py-2.5 rounded-2xl bg-white border border-sky-200 text-sky-800 font-bold text-sm">
+        返回学生工作台 →
+      </button>
+    </div>
+
+    <!-- 1. 今日概览 4 指标卡片（对齐 PRD 6.1） -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-emerald-100 shadow-xs">
+        <div class="text-xs font-bold text-slate-400 mb-1">⏱️ 今日学习时长</div>
+        <div id="parentTimeStat" class="text-2xl sm:text-3xl font-black text-emerald-700">0 分 15 秒</div>
+        <div class="text-xs text-emerald-600 mt-1">建议单次 5-10 分钟</div>
+      </div>
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-amber-100 shadow-xs">
+        <div class="text-xs font-bold text-slate-400 mb-1">🚩 完成主题关卡</div>
+        <div class="text-2xl sm:text-3xl font-black text-amber-600">2 <span class="text-base font-bold text-slate-400">/ 6 关</span></div>
+        <div class="text-xs text-amber-700 mt-1">当前定级：<span id="parentLevelText">入门级</span></div>
+      </div>
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-sky-100 shadow-xs">
+        <div class="text-xs font-bold text-slate-400 mb-1">🌱 今日新学单词</div>
+        <div id="parentNewWordsStat" class="text-2xl sm:text-3xl font-black text-sky-600">6 <span class="text-base font-bold text-slate-400">个</span></div>
+        <div class="text-xs text-sky-600 mt-1">控制在 5-8 词低负担量</div>
+      </div>
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-rose-100 shadow-xs">
+        <div class="text-xs font-bold text-slate-400 mb-1">🔄 待巩固错词数</div>
+        <div id="parentWrongCountStat" class="text-2xl sm:text-3xl font-black text-rose-500">2 <span class="text-base font-bold text-slate-400">个</span></div>
+        <div class="text-xs text-rose-600 mt-1">已纳入间隔重复计划</div>
+      </div>
+    </div>
+
+    <!-- 2. 保护设置 + 成长积累曲线 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <!-- 护眼与使用时长阈值设置（对齐 PRD 6.2） -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-100 flex flex-col justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-black text-slate-800 flex items-center gap-2 mb-2">
+            <span>🛡️</span> 护眼与防沉迷保护
+          </h3>
+          <p class="text-xs text-slate-500 mb-4">达到设定时长后，小狮子 Leo 会弹出温柔休息提醒并暂停新关卡。</p>
+
+          <div class="bg-[#ECFDF5] rounded-2xl p-4 border border-[#6EE7B7]">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm font-bold text-emerald-900">单次学习休息提醒阈值</span>
+              <span id="thresholdValLabel" class="px-3 py-1 rounded-full bg-white text-emerald-800 font-black text-sm">10 分钟</span>
+            </div>
+            <input id="restThresholdSlider" type="range" min="5" max="20" step="5" value="10" oninput="updateRestThreshold(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
+            <div class="flex justify-between text-[11px] font-bold text-emerald-700 mt-1">
+              <span>5分钟</span>
+              <span>10分钟(推荐)</span>
+              <span>15分钟</span>
+              <span>20分钟</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-500">
+          <span>✅ 无第三方广告与外部跳转</span>
+          <button onclick="triggerRestPreview()" class="text-emerald-700 font-bold underline">预览休息弹窗效果</button>
+        </div>
+      </div>
+
+      <!-- 近7日词汇积累与学习连续性成长曲线（SVG 可视化） -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+            <span>📈</span> 累计掌握词汇成长曲线
+          </h3>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">连续学习 3 天</span>
+        </div>
+        <div class="w-full h-44 bg-[#FFFDF9] rounded-2xl border border-amber-100 p-3 flex items-end">
+          <svg viewBox="0 0 500 150" class="w-full h-full overflow-visible">
+            <!-- 网格横线 -->
+            <line x1="30" y1="20" x2="480" y2="20" stroke="#F1F5F9" stroke-width="1.5" />
+            <line x1="30" y1="65" x2="480" y2="65" stroke="#F1F5F9" stroke-width="1.5" />
+            <line x1="30" y1="110" x2="480" y2="110" stroke="#E2E8F0" stroke-width="1.5" />
+            <!-- 渐变面积 -->
+            <defs>
+              <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <path d="M 45 100 L 115 92 L 185 80 L 255 72 L 325 55 L 395 40 L 465 24 L 465 110 L 45 110 Z" fill="url(#curveFill)" />
+            <path d="M 45 100 L 115 92 L 185 80 L 255 72 L 325 55 L 395 40 L 465 24" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- 数据节点 -->
+            <circle cx="45" cy="100" r="5" fill="#FDE047" stroke="#059669" stroke-width="2.5"/>
+            <circle cx="115" cy="92" r="5" fill="#FDE047" stroke="#059669" stroke-width="2.5"/>
+            <circle cx="185" cy="80" r="5" fill="#FDE047" stroke="#059669" stroke-width="2.5"/>
+            <circle cx="255" cy="72" r="5" fill="#FDE047" stroke="#059669" stroke-width="2.5"/>
+            <circle cx="325" cy="55" r="5" fill="#FDE047" stroke="#059669" stroke-width="2.5"/>
+            <circle cx="395" cy="40" r="5" fill="#FDE047" stroke="#059669" stroke-width="2.5"/>
+            <circle cx="465" cy="24" r="6.5" fill="#FDE047" stroke="#059669" stroke-width="3"/>
+            <!-- X轴日期 -->
+            <text x="45" y="132" text-anchor="middle" font-size="11" fill="#64748B" font-weight="bold">Day 1</text>
+            <text x="115" y="132" text-anchor="middle" font-size="11" fill="#64748B" font-weight="bold">Day 2</text>
+            <text x="185" y="132" text-anchor="middle" font-size="11" fill="#64748B" font-weight="bold">Day 3</text>
+            <text x="255" y="132" text-anchor="middle" font-size="11" fill="#64748B" font-weight="bold">Day 4</text>
+            <text x="325" y="132" text-anchor="middle" font-size="11" fill="#64748B" font-weight="bold">Day 5</text>
+            <text x="395" y="132" text-anchor="middle" font-size="11" fill="#64748B" font-weight="bold">Day 6</text>
+            <text x="465" y="132" text-anchor="middle" font-size="11" fill="#059669" font-weight="bold">今日(24词)</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 主题掌握度分析 + 家长一键推送复习任务（对齐 PRD 6.1 家长干预） -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <!-- 主题掌握度进度条 -->
+      <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-100">
+        <h3 class="text-lg font-black text-slate-800 mb-4 flex items-center gap-2">
+          <span>📊</span> 各主题掌握度（听说认读）
+        </h3>
+        <div id="parentMasteryBars" class="flex flex-col gap-3.5">
+          <!-- JS 动态渲染主题掌握度 -->
+        </div>
+      </div>
+
+      <!-- 薄弱词清单与家长手动推送复习任务 -->
+      <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border-2 border-[#FDA4AF]/50 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+              <span>🎯</span> 薄弱词与复习任务定制
+            </h3>
+            <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">自动同步学生错词本</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">勾选希望孩子今天重点巩固的薄弱单词或主题，推送后学生端顶部将立即收到提醒：</p>
+
+          <div id="parentWeakWordsChecklist" class="flex flex-wrap gap-2 mb-4">
+            <!-- JS 动态生成可勾选薄弱词 -->
+          </div>
+
+          <div class="mb-3">
+            <label class="text-xs font-bold text-slate-600 block mb-1.5">选择重点强化主题单元：</label>
+            <select id="parentTopicSelect" class="w-full p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-sm text-slate-700 focus:outline-none focus:border-sky-400">
+              <option value="animals">🐾 动物 Animals（推荐巩固）</option>
+              <option value="food">🍎 食物 Food</option>
+              <option value="colors">🎨 颜色 Colors</option>
+              <option value="numbers">🔢 数字 Numbers</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="pushTaskToStudent()" class="btn-bubbly w-full py-3.5 rounded-2xl bg-[#6EE7B7] text-emerald-950 font-black text-base flex items-center justify-center gap-2">
+          <span>🚀</span> 推送到学生今日复习任务
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ==================== 1. 结构化启蒙词库与课程数据（对齐 PRD 4.2 主题词库示例） ====================
+    const TOPICS_DATA = [
+      {
+        id: 'animals',
+        name: '动物 Animals',
+        icon: '🐾',
+        color: 'bg-[#FEF9C3] border-[#FDE047]',
+        unlocked: true,
+        stars: 3,
+        mastery: 90,
+        words: [
+          { en: 'cat', cn: '小猫', emoji: '🐱', phonics: 'c - a - t', sentEn: 'I see a cute cat.', sentCn: '我看见一只可爱的小猫。' },
+          { en: 'dog', cn: '小狗', emoji: '🐶', phonics: 'd - o - g', sentEn: 'The dog can run.', sentCn: '小狗会跑。' },
+          { en: 'bird', cn: '小鸟', emoji: '🐦', phonics: 'b - ir - d', sentEn: 'A bird is in the sky.', sentCn: '一只小鸟在天上。' },
+          { en: 'fish', cn: '小鱼', emoji: '🐠', phonics: 'f - i - sh', sentEn: 'Look at the red fish.', sentCn: '看那条红色的小鱼。' },
+          { en: 'duck', cn: '小鸭子', emoji: '🦆', phonics: 'd - u - ck', sentEn: 'The yellow duck swims.', sentCn: '小黄鸭在游泳。' }
+        ]
+      },
+      {
+        id: 'food',
+        name: '食物 Food',
+        icon: '🍎',
+        color: 'bg-[#FFF1F2] border-[#FDA4AF]',
+        unlocked: true,
+        stars: 2,
+        mastery: 75,
+        words: [
+          { en: 'apple', cn: '苹果', emoji: '🍎', phonics: 'a - pp - le', sentEn: 'I like red apples.', sentCn: '我喜欢红苹果。' },
+          { en: 'milk', cn: '牛奶', emoji: '🥛', phonics: 'm - i - lk', sentEn: 'Drink some milk, please.', sentCn: '请喝点牛奶。' },
+          { en: 'bread', cn: '面包', emoji: '🍞', phonics: 'br - ea - d', sentEn: 'Bread is yummy.', sentCn: '面包真好吃。' },
+          { en: 'egg', cn: '鸡蛋', emoji: '🥚', phonics: 'e - gg', sentEn: 'I have an egg.', sentCn: '我有一个鸡蛋。' },
+          { en: 'banana', cn: '香蕉', emoji: '🍌', phonics: 'ba - na - na', sentEn: 'The banana is yellow.', sentCn: '香蕉是黄色的。' }
+        ]
+      },
+      {
+        id: 'colors',
+        name: '颜色 Colors',
+        icon: '🎨',
+        color: 'bg-[#F0F9FF] border-[#7DD3FC]',
+        unlocked: true,
+        stars: 1,
+        mastery: 60,
+        words: [
+          { en: 'red', cn: '红色', emoji: '🎈', phonics: 'r - e - d', sentEn: 'It is a red balloon.', sentCn: '它是一个红气球。' },
+          { en: 'blue', cn: '蓝色', emoji: '🐳', phonics: 'bl - ue', sentEn: 'The whale is blue.', sentCn: '鲸鱼是蓝色的。' },
+          { en: 'yellow', cn: '黄色', emoji: '⭐', phonics: 'ye - ll - ow', sentEn: 'A bright yellow star.', sentCn: '一颗亮黄色的星星。' },
+          { en: 'green', cn: '绿色', emoji: '🐸', phonics: 'gr - ee - n', sentEn: 'A little green frog.', sentCn: '一只绿色的小青蛙。' },
+          { en: 'orange', cn: '橙色', emoji: '🍊', phonics: 'o - ran - ge', sentEn: 'I like orange.', sentCn: '我喜欢橙色。' }
+        ]
+      },
+      {
+        id: 'numbers',
+        name: '数字 Numbers',
+        icon: '🔢',
+        color: 'bg-[#ECFDF5] border-[#6EE7B7]',
+        unlocked: true,
+        stars: 0,
+        mastery: 45,
+        words: [
+          { en: 'one', cn: '一', emoji: '1️⃣', phonics: 'w - u - n', sentEn: 'I have one nose.', sentCn: '我有一个鼻子。' },
+          { en: 'two', cn: '二', emoji: '2️⃣', phonics: 't - oo', sentEn: 'Two little eyes.', sentCn: '两只小眼睛。' },
+          { en: 'three', cn: '三', emoji: '3️⃣', phonics: 'th - r - ee', sentEn: 'Three red apples.', sentCn: '三个红苹果。' },
+          { en: 'four', cn: '四', emoji: '4️⃣', phonics: 'f - our', sentEn: 'Four cute ducks.', sentCn: '四只可爱的小鸭子。' },
+          { en: 'five', cn: '五', emoji: '5️⃣', phonics: 'f - i - ve', sentEn: 'Give me five!', sentCn: '击个掌吧！' }
+        ]
+      },
+      {
+        id: 'family',
+        name: '家庭 Family',
+        icon: '👨‍👩‍👧',
+        color: 'bg-slate-50 border-slate-200',
+        unlocked: false,
+        stars: 0,
+        mastery: 20,
+        words: [
+          { en: 'father', cn: '爸爸', emoji: '👨', phonics: 'fa - ther', sentEn: 'This is my father.', sentCn: '这是我的爸爸。' },
+          { en: 'mother', cn: '妈妈', emoji: '👩', phonics: 'mo - ther', sentEn: 'I love my mother.', sentCn: '我爱我的妈妈。' },
+          { en: 'friend', cn: '好朋友', emoji: '🧒', phonics: 'fr - ien - d', sentEn: 'You are my friend.', sentCn: '你是我的好朋友。' }
+        ]
+      },
+      {
+        id: 'stationery',
+        name: '文具 Stationery',
+        icon: '🎒',
+        color: 'bg-slate-50 border-slate-200',
+        unlocked: false,
+        stars: 0,
+        mastery: 15,
+        words: [
+          { en: 'book', cn: '书本', emoji: '📘', phonics: 'b - oo - k', sentEn: 'Open your book.', sentCn: '打开你的书本。' },
+          { en: 'pen', cn: '钢笔', emoji: '🖊️', phonics: 'p - e - n', sentEn: 'I have a blue pen.', sentCn: '我有一支蓝钢笔。' },
+          { en: 'bag', cn: '书包', emoji: '🎒', phonics: 'b - a - g', sentEn: 'Put it in the bag.', sentCn: '把它放进书包里。' }
+        ]
+      }
+    ];
+
+    // 口语跟读长句拆分数据（对齐 PRD 3.2.1）
+    const SPEAKING_SENTENCES = [
+      { emoji: '🍎', words: ['I', 'like', 'red', 'apples.'], cn: '我喜欢吃红苹果。' },
+      { emoji: '🐶', words: ['Look', 'at', 'the', 'cute', 'dog!'], cn: '快看那只可爱的小狗！' },
+      { emoji: '👋', words: ['Hello!', 'How', 'are', 'you?'], cn: '你好！你最近好吗？' },
+      { emoji: '🎒', words: ['This', 'is', 'my', 'new', 'bag.'], cn: '这是我的新书包。' }
+    ];
+
+    // 情景对话与句型替换数据（对齐 PRD 3.3 情景对话模块）
+    const SCENARIOS = [
+      {
+        title: '认识小动物',
+        patternPrefix: "It's a ",
+        patternSuffix: ".",
+        defaultSwap: { en: 'cat', cn: '小猫', emoji: '🐱' },
+        swaps: [
+          { en: 'cat', cn: '小猫', emoji: '🐱' },
+          { en: 'dog', cn: '小狗', emoji: '🐶' },
+          { en: 'bird', cn: '小鸟', emoji: '🐦' },
+          { en: 'duck', cn: '小鸭子', emoji: '🦆' }
+        ],
+        lines: [
+          { speaker: 'leo', name: '小狮子 Leo', avatar: '🦁', text: "Hello Mimi! What's this?", cn: '你好 Mimi！这是什么呀？', isSwappable: false },
+          { speaker: 'user', name: '我 (扮演 Mimi)', avatar: '🐰', template: (w) => `It's a ${w.en}!`, cnTemplate: (w) => `它是一只${w.cn}！`, isSwappable: true },
+          { speaker: 'leo', name: '小狮子 Leo', avatar: '🦁', text: 'So cute! Thank you!', cn: '太可爱啦！谢谢你！', isSwappable: false }
+        ]
+      },
+      {
+        title: '挑选彩文具',
+        patternPrefix: 'I want a ',
+        patternSuffix: ' pen.',
+        defaultSwap: { en: 'red', cn: '红色的', emoji: '🖍️' },
+        swaps: [
+          { en: 'red', cn: '红色的', emoji: '❤️' },
+          { en: 'blue', cn: '蓝色的', emoji: '💙' },
+          { en: 'yellow', cn: '黄色的', emoji: '💛' },
+          { en: 'green', cn: '绿色的', emoji: '💚' }
+        ],
+        lines: [
+          { speaker: 'leo', name: '小狮子 Leo', avatar: '🦁', text: 'What color do you like?', cn: '你喜欢什么颜色呀？', isSwappable: false },
+          { speaker: 'user', name: '我 (扮演学生)', avatar: '🧒', template: (w) => `I want a ${w.en} pen.`, cnTemplate: (w) => `我想要一支${w.cn}钢笔。`, isSwappable: true },
+          { speaker: 'leo', name: '小狮子 Leo', avatar: '🦁', text: 'Here you are! Goodbye!', cn: '给你！再见啦！', isSwappable: false }
+        ]
+      }
+    ];
+
+    // 磨耳朵英文童谣（对齐 PRD 4.1 配套英文儿歌童谣）
+    const NURSERY_SONGS = [
+      { title: 'Twinkle, Twinkle, Little Star', cn: '一闪一闪亮晶晶', emoji: '🌟', lyrics: 'Twinkle, twinkle, little star, how I wonder what you are!' },
+      { title: 'Old MacDonald Had a Farm', cn: '王老先生有块地', emoji: '🚜', lyrics: 'Old MacDonald had a farm, E-I-E-I-O! And on his farm he had a duck!' },
+      { title: 'Apple Round, Apple Red', cn: '红红圆圆的大苹果', emoji: '🍎', lyrics: 'Apple round, apple red, apple juicy, apple sweet!' }
+    ];
+
+    // 定级小测试题目（对齐 PRD 2.1）
+    const PLACEMENT_QUESTIONS = [
+      { prompt: '听一听，哪一个是 "apple"（苹果）？', audio: 'apple', options: [{ label: '🍎 苹果', correct: true }, { label: '🍌 香蕉', correct: false }] },
+      { prompt: '小猫的英文怎么说？', audio: 'cat', options: [{ label: '🐶 dog', correct: false }, { label: '🐱 cat', correct: true }] },
+      { prompt: '能听懂 "How are you?" 的意思吗？', audio: 'How are you?', options: [{ label: '👋 你好吗？', correct: true }, { label: '❓ 还没学过哦', correct: false }] }
+    ];
+
+    // ==================== 2. 全局应用状态 ====================
+    const state = {
+      role: 'student',          // 'student' | 'parent'
+      level: '入门级',           // '入门级' | '进阶级'
+      stars: 12,
+      speechRate: 1.0,          // 1.0 常速 | 0.65 慢速
+      secondsElapsed: 0,
+      restLimitMinutes: 10,
+      restTriggeredThisCycle: false,
+      activeTab: 'map',
+
+      // 单词模块状态
+      currentTopicIdx: 0,
+      currentWordIdx: 0,
+      wordSubMode: 'learn',     // 'learn' | 'game'
+      gameTargetWord: null,
+      gameCorrectCount: 0,
+      wrongWords: [
+        { en: 'bird', cn: '小鸟', emoji: '🐦', topicId: 'animals' },
+        { en: 'bread', cn: '面包', emoji: '🍞', topicId: 'food' }
+      ],
+
+      // 口语跟读状态
+      speakingIdx: 0,
+      isRecording: false,
+      mediaRecorder: null,
+      audioChunks: [],
+      recordedAudioUrl: null,
+      simRecordTimeout: null,
+
+      // 情景对话状态
+      scenarioIdx: 0,
+      dialogueStep: 1,
+      currentSwapWord: SCENARIOS[0].defaultSwap,
+
+      // 定级测试状态
+      placementStep: 0,
+      placementScore: 0
+    };
+
+    // ==================== 3. 语音合成发音引擎（Web Speech API） ====================
+    function speakEn(text, customRate = null) {
+      if (!('speechSynthesis' in window)) {
+        leoSpeak(`朗读：${text}`);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = customRate || state.speechRate;
+      utter.pitch = 1.12; // 略微明快亲切的童趣音调
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleSpeechRate() {
+      state.speechRate = state.speechRate === 1.0 ? 0.65 : 1.0;
+      const label = state.speechRate === 1.0 ? '常速 1.0x' : '慢速 0.65x';
+      document.getElementById('speedLabel').textContent = label;
+      leoSpeak(state.speechRate === 0.65 ? '已切换为慢速模式，每个音节都听得清清楚楚~' : '已切换为常速模式，跟小狮子一起流畅朗读吧！');
+      speakEn('Hello!');
+    }
+
+    function leoSpeak(message) {
+      const bubble = document.getElementById('leoSpeechBubble');
+      bubble.textContent = message;
+      bubble.parentElement.classList.add('ring-2', 'ring-amber-300');
+      setTimeout(() => bubble.parentElement.classList.remove('ring-2', 'ring-amber-300'), 600);
+    }
+
+    function addStars(amount) {
+      state.stars += amount;
+      document.getElementById('starCount').textContent = state.stars;
+    }
+
+    // ==================== 4. 计时器与使用时长保护机制（PRD 6.2） ====================
+    setInterval(() => {
+      state.secondsElapsed++;
+      const mins = Math.floor(state.secondsElapsed / 60);
+      const secs = state.secondsElapsed % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      document.getElementById('timerDisplay').textContent = formatted;
+      document.getElementById('parentTimeStat').textContent = `${mins} 分 ${secs} 秒`;
+
+      if (mins >= state.restLimitMinutes && !state.restTriggeredThisCycle) {
+        state.restTriggeredThisCycle = true;
+        document.getElementById('restReasonText').innerHTML = `你已经连续学习了 <span class="font-bold text-emerald-600">${state.restLimitMinutes} 分钟</span>，真是个爱学习的小朋友！远眺窗外看看绿树，喝口水再来闯关吧~`;
+        document.getElementById('restOverlay').classList.remove('hidden');
+      }
+    }, 1000);
+
+    function resetTimerAndContinue() {
+      state.secondsElapsed = 0;
+      state.restTriggeredThisCycle = false;
+      document.getElementById('restOverlay').classList.add('hidden');
+      leoSpeak('休息好啦！精神满满继续我们的英语小冒险吧！');
+    }
+
+    function triggerRestPreview() {
+      document.getElementById('restReasonText').innerHTML = `已触发护眼保护提醒（当前阈值：<span class="font-bold text-emerald-600">${state.restLimitMinutes} 分钟</span>）。让小眼睛放松一分钟吧~`;
+      document.getElementById('restOverlay').classList.remove('hidden');
+    }
+
+    function updateRestThreshold(val) {
+      state.restLimitMinutes = parseInt(val, 10);
+      document.getElementById('thresholdValLabel').textContent = `${val} 分钟`;
+      document.getElementById('limitDisplay').textContent = val;
+    }
+
+    // ==================== 5. 角色切换（学生端 <-> 家长端，PRD 6.1） ====================
+    function switchRole(role) {
+      state.role = role;
+      document.getElementById('restOverlay').classList.add('hidden');
+      const studentView = document.getElementById('studentView');
+      const parentView = document.getElementById('parentView');
+      const btnS = document.getElementById('btnRoleStudent');
+      const btnP = document.getElementById('btnRoleParent');
+
+      if (role === 'student') {
+        studentView.classList.remove('hidden');
+        parentView.classList.add('hidden');
+        btnS.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-800 shadow-xs';
+        btnP.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 hover:text-slate-800';
+      } else {
+        studentView.classList.add('hidden');
+        parentView.classList.remove('hidden');
+        parentView.classList.add('flex');
+        btnP.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-sky-800 shadow-xs';
+        btnS.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 hover:text-slate-800';
+        renderParentDashboard();
+      }
+    }
+
+    // ==================== 6. 首次定级小测试（PRD 2.1） ====================
+    function openPlacementModal() {
+      state.placementStep = 0;
+      state.placementScore = 0;
+      document.getElementById('placementModal').classList.remove('hidden');
+      renderPlacementStep();
+    }
+
+    function closePlacementModal() {
+      document.getElementById('placementModal').classList.add('hidden');
+    }
+
+    function renderPlacementStep() {
+      const container = document.getElementById('placementContent');
+      if (state.placementStep < PLACEMENT_QUESTIONS.length) {
+        const q = PLACEMENT_QUESTIONS[state.placementStep];
+        speakEn(q.audio);
+        container.innerHTML = `
+          <div class="text-center">
+            <div class="text-xs font-bold text-slate-400 mb-2">第 ${state.placementStep + 1} / ${PLACEMENT_QUESTIONS.length} 题</div>
+            <h3 class="text-xl font-black text-slate-800 mb-4">${q.prompt}</h3>
+            <button onclick="speakEn('${q.audio}')" class="btn-bubbly mb-5 px-5 py-2.5 rounded-2xl bg-[#F0F9FF] text-sky-800 font-bold text-sm inline-flex items-center gap-2">
+              <span>🔊</span> 再听一遍发音
+            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${q.options.map((opt) => `
+                <button onclick="answerPlacement(${opt.correct})" class="btn-bubbly p-4 rounded-2xl bg-[#FFFDF9] border-2 border-amber-200 hover:border-amber-400 font-black text-lg text-slate-800">
+                  ${opt.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        const isAdvanced = state.placementScore >= 2;
+        state.level = isAdvanced ? '进阶级' : '入门级';
+        document.getElementById('levelBadgeText').textContent = isAdvanced ? '🚀 进阶级' : '🌱 入门级';
+        document.getElementById('parentLevelText').textContent = state.level;
+        addStars(2);
+        container.innerHTML = `
+          <div class="text-center py-2">
+            <div class="text-6xl mb-3">🦁🎉</div>
+            <h3 class="text-2xl font-black text-slate-800 mb-2">定级完成！你是【${state.level}】小达人</h3>
+            <p class="text-slate-600 text-sm mb-5">
+              ${isAdvanced ? '你已经认识不少常见词啦！小狮子为你开启了「短句跟读 + 情景对话」双通道加速路线~' : '我们从最有趣的「看图识词 + 趣味跟读」开始，一步一个脚印快乐启蒙！'}
+            </p>
+            <button onclick="closePlacementModal()" class="btn-bubbly px-8 py-3.5 rounded-2xl bg-[#FDE047] text-amber-950 font-black text-base">
+              进入我的专属工作台 (+2 ⭐)
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function answerPlacement(isCorrect) {
+      if (isCorrect) state.placementScore++;
+      state.placementStep++;
+      renderPlacementStep();
+    }
+
+    // ==================== 7. 四大核心 Tab 切换与闯关地图 ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['map', 'words', 'speaking', 'dialogue'].forEach(t => {
+        const panel = document.getElementById(`tabPanel-${t}`);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+          btn.className = 'tab-btn btn-bubbly p-3 sm:p-3.5 rounded-3xl border-2 border-[#FDE047] bg-[#FEF9C3] text-amber-950 font-black text-sm sm:text-base flex items-center justify-center gap-2';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+          btn.className = 'tab-btn btn-bubbly p-3 sm:p-3.5 rounded-3xl border-2 border-slate-200 bg-white text-slate-600 font-black text-sm sm:text-base flex items-center justify-center gap-2';
+        }
+      });
+
+      if (tabName === 'words') renderWordModule();
+      if (tabName === 'speaking') renderSpeakingModule();
+      if (tabName === 'dialogue') renderDialogueModule();
+    }
+
+    function renderMap() {
+      const container = document.getElementById('mapNodesContainer');
+      container.innerHTML = TOPICS_DATA.map((topic, idx) => {
+        const starIcons = '⭐'.repeat(topic.stars) + '☆'.repeat(3 - topic.stars);
+        return `
+          <div onclick="enterTopicFromMap(${idx})" class="cursor-pointer rounded-3xl p-5 border-3 ${topic.color} transition hover:-translate-y-1 shadow-xs relative flex flex-col justify-between">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-4xl shadow-xs">
+                ${topic.icon}
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-black ${topic.unlocked ? 'bg-white text-emerald-700' : 'bg-slate-200 text-slate-500'}">
+                ${topic.unlocked ? '已解锁 · 可闯关' : '🔒 完成前置解锁'}
+              </span>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-400">第 ${idx + 1} 站</div>
+              <h3 class="text-lg sm:text-xl font-black text-slate-800 mb-1">${topic.name}</h3>
+              <p class="text-xs text-slate-500 mb-3">核心词：${topic.words.slice(0, 3).map(w => w.en).join('、')} 等 ${topic.words.length} 词</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-black/5">
+              <span class="text-sm tracking-widest">${starIcons}</span>
+              <span class="px-3 py-1.5 rounded-xl bg-white text-slate-800 font-black text-xs shadow-xs">
+                ${topic.unlocked ? '去学习 →' : '提前体验'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function enterTopicFromMap(idx) {
+      state.currentTopicIdx = idx;
+      state.currentWordIdx = 0;
+      state.wordSubMode = 'learn';
+      switchTab('words');
+      leoSpeak(`欢迎来到「${TOPICS_DATA[idx].name}」关卡！点一点大卡片听发音吧~`);
+    }
+
+    // ==================== 8. 主题单词学习 & 趣味游戏（PRD 3.1） ====================
+    function renderWordModule() {
+      // 渲染顶部主题选择按钮
+      const pills = document.getElementById('topicPills');
+      pills.innerHTML = TOPICS_DATA.map((t, idx) => `
+        <button onclick="selectWordTopic(${idx})" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black transition ${idx === state.currentTopicIdx ? 'bg-[#6EE7B7] text-emerald-950 shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          ${t.icon} ${t.name.split(' ')[0]}
+        </button>
+      `).join('');
+
+      const learnBox = document.getElementById('wordLearnContainer');
+      const gameBox = document.getElementById('wordGameContainer');
+      const btnLearn = document.getElementById('wordSubModeLearn');
+      const btnGame = document.getElementById('wordSubModeGame');
+
+      if (state.wordSubMode === 'learn') {
+        learnBox.classList.remove('hidden');
+        gameBox.classList.add('hidden');
+        btnLearn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-white text-emerald-800 shadow-xs transition';
+        btnGame.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-500 hover:text-slate-800 transition';
+        renderCurrentWordCard();
+      } else {
+        learnBox.classList.add('hidden');
+        gameBox.classList.remove('hidden');
+        btnGame.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-white text-sky-800 shadow-xs transition';
+        btnLearn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-500 hover:text-slate-800 transition';
+        setupNewGameRound();
+      }
+    }
+
+    function selectWordTopic(idx) {
+      state.currentTopicIdx = idx;
+      state.currentWordIdx = 0;
+      renderWordModule();
+    }
+
+    function setWordSubMode(mode) {
+      state.wordSubMode = mode;
+      renderWordModule();
+    }
+
+    function renderCurrentWordCard() {
+      const topic = TOPICS_DATA[state.currentTopicIdx];
+      const word = topic.words[state.currentWordIdx];
+      document.getElementById('wordProgressText').textContent = `第 ${state.currentWordIdx + 1} / ${topic.words.length} 个单词`;
+      document.getElementById('wordVisualEmoji').textContent = word.emoji;
+      document.getElementById('wordEnglish').textContent = word.en;
+      document.getElementById('wordPhonics').textContent = `自然拼读：${word.phonics}`;
+      document.getElementById('wordChinese').textContent = word.cn;
+      document.getElementById('wordSentenceEn').textContent = word.sentEn;
+      document.getElementById('wordSentenceCn').textContent = word.sentCn;
+      speakEn(word.en);
+    }
+
+    function speakCurrentWord() {
+      const word = TOPICS_DATA[state.currentTopicIdx].words[state.currentWordIdx];
+      speakEn(word.en);
+    }
+
+    function speakCurrentSentence() {
+      const word = TOPICS_DATA[state.currentTopicIdx].words[state.currentWordIdx];
+      speakEn(word.sentEn);
+    }
+
+    function prevWord() {
+      const len = TOPICS_DATA[state.currentTopicIdx].words.length;
+      state.currentWordIdx = (state.currentWordIdx - 1 + len) % len;
+      renderCurrentWordCard();
+    }
+
+    function nextWord() {
+      const len = TOPICS_DATA[state.currentTopicIdx].words.length;
+      if (state.currentWordIdx === len - 1) {
+        leoSpeak('这一组单词都看完啦！点击右上角「听音闯关小游戏」赢取星星吧~');
+        setWordSubMode('game');
+      } else {
+        state.currentWordIdx++;
+        renderCurrentWordCard();
+      }
+    }
+
+    // 听音选图游戏化复习
+    function setupNewGameRound() {
+      const topic = TOPICS_DATA[state.currentTopicIdx];
+      const pool = [...topic.words];
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      state.gameTargetWord = target;
+
+      // 构造3个选项（含1个正确答案）
+      const distractors = TOPICS_DATA.flatMap(t => t.words).filter(w => w.en !== target.en);
+      const shuffledDistractors = distractors.sort(() => 0.5 - Math.random()).slice(0, 2);
+      const options = [target, ...shuffledDistractors].sort(() => 0.5 - Math.random());
+
+      document.getElementById('gameTargetWordDisplay').textContent = `🔊 "${target.en}"`;
+      document.getElementById('gameFeedbackBox').classList.add('hidden');
+
+      const grid = document.getElementById('gameOptionsGrid');
+      grid.innerHTML = options.map(opt => `
+        <button onclick="checkGameAnswer('${opt.en}')" class="btn-bubbly p-6 rounded-3xl bg-[#FFFDF9] border-3 border-slate-200 hover:border-[#7DD3FC] flex flex-col items-center justify-center gap-2">
+          <span class="text-6xl sm:text-7xl">${opt.emoji}</span>
+          <span class="text-base font-bold text-slate-600">${opt.cn}</span>
+        </button>
+      `).join('');
+
+      speakEn(target.en);
+    }
+
+    function playGamePromptAudio() {
+      if (state.gameTargetWord) speakEn(state.gameTargetWord.en);
+    }
+
+    function checkGameAnswer(selectedEn) {
+      const target = state.gameTargetWord;
+      const fb = document.getElementById('gameFeedbackBox');
+      fb.classList.remove('hidden');
+
+      if (selectedEn === target.en) {
+        // 答对：正向夸奖动画 + 星星 + 彩带（对齐 PRD 3.4）
+        state.gameCorrectCount++;
+        document.getElementById('gameScorePill').textContent = `本轮已答对：${state.gameCorrectCount} 题`;
+        addStars(1);
+        triggerConfetti();
+        fb.className = 'mt-6 max-w-xl mx-auto p-4 rounded-2xl text-center font-black text-base bg-[#ECFDF5] border-2 border-[#6EE7B7] text-emerald-900';
+        fb.innerHTML = `🎉 太棒了！"${target.en}" 就是 ${target.cn}！小狮子为你点亮 1 颗星星 ⭐`;
+        leoSpeak(`答对啦！${target.en} 读得很清楚，继续下一题吧！`);
+        speakEn('Great job!');
+        setTimeout(() => setupNewGameRound(), 1600);
+      } else {
+        // 答错：温和提示（不出现红叉或扣分）+ 自动收入错词本（对齐 PRD 3.1.2 & 3.4）
+        addWordToWrongBook(target);
+        fb.className = 'mt-6 max-w-xl mx-auto p-4 rounded-2xl text-center font-bold text-base bg-[#FEF9C3] border-2 border-[#FDE047] text-amber-900';
+        fb.innerHTML = `🦁 没关系哦，再听一遍 "${target.en}" 试试看吧~（已帮你记入错词小本本，待会再练一次）`;
+        leoSpeak('没关系，慢慢来，点击上方小喇叭再听一遍发音吧~');
+        speakEn(target.en, 0.7);
+      }
+    }
+
+    function triggerConfetti() {
+      const stage = document.getElementById('confettiStage');
+      stage.innerHTML = '';
+      const colors = ['#FDE047', '#6EE7B7', '#7DD3FC', '#FDA4AF'];
+      for (let i = 0; i < 24; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.3}s`;
+        stage.appendChild(piece);
+      }
+    }
+
+    // ==================== 9. 错词本与磨耳朵儿歌（PRD 3.5 & 4.1） ====================
+    function addWordToWrongBook(wordObj) {
+      if (!state.wrongWords.some(w => w.en === wordObj.en)) {
+        state.wrongWords.push({
+          en: wordObj.en,
+          cn: wordObj.cn,
+          emoji: wordObj.emoji,
+          topicId: TOPICS_DATA[state.currentTopicIdx].id
+        });
+        updateWrongWordBadges();
+      }
+    }
+
+    function updateWrongWordBadges() {
+      const count = state.wrongWords.length;
+      document.getElementById('wrongWordBadge').textContent = count;
+      document.getElementById('parentWrongCountStat').innerHTML = `${count} <span class="text-base font-bold text-slate-400">个</span>`;
+      if (count === 0) {
+        const badge = document.getElementById('badgeClearWrong');
+        badge.className = 'p-3.5 rounded-2xl bg-[#FFF1F2] border-2 border-[#FDA4AF] text-center';
+        badge.querySelector('div').classList.remove('grayscale');
+      }
+    }
+
+    function openWrongWordsModal() {
+      document.getElementById('toolboxIcon').textContent = '📒';
+      document.getElementById('toolboxTitle').textContent = '我的错词小本本（间隔复习）';
+      const body = document.getElementById('toolboxBody');
+
+      if (state.wrongWords.length === 0) {
+        body.innerHTML = `
+          <div class="text-center py-8">
+            <div class="text-6xl mb-3">🏆🦁</div>
+            <h4 class="text-xl font-black text-slate-800 mb-1">错词全部消灭啦！</h4>
+            <p class="text-sm text-slate-500">你已经解锁「错词清零王」徽章，真厉害！</p>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <p class="text-xs sm:text-sm text-slate-500 mb-4">系统根据遗忘曲线自动收集了需要多听几遍的单词，点击卡片听发音，学会后点击「我学会啦」即可消除：</p>
+          <div class="flex flex-col gap-3">
+            ${state.wrongWords.map((w, i) => `
+              <div class="p-3.5 rounded-2xl bg-[#FFFDF9] border-2 border-rose-100 flex items-center justify-between gap-3">
+                <div onclick="speakEn('${w.en}')" class="cursor-pointer flex items-center gap-3">
+                  <span class="text-4xl">${w.emoji}</span>
+                  <div>
+                    <div class="font-black text-lg text-slate-800">${w.en} <span class="text-sm text-sky-600">🔊</span></div>
+                    <div class="text-xs text-slate-500">${w.cn}</div>
+                  </div>
+                </div>
+                <button onclick="masterWrongWord(${i})" class="btn-bubbly px-3.5 py-2 rounded-xl bg-[#6EE7B7] text-emerald-950 font-bold text-xs sm:text-sm">
+                  ✅ 我学会啦
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      document.getElementById('toolboxModal').classList.remove('hidden');
+    }
+
+    function masterWrongWord(idx) {
+      const w = state.wrongWords[idx];
+      speakEn(w.en);
+      state.wrongWords.splice(idx, 1);
+      updateWrongWordBadges();
+      addStars(1);
+      leoSpeak(`太棒了！你成功攻克了单词 "${w.en}"，奖励 1 颗星星 ⭐`);
+      openWrongWordsModal();
+    }
+
+    function openSongsModal() {
+      document.getElementById('toolboxIcon').textContent = '🎵';
+      document.getElementById('toolboxTitle').textContent = '磨耳朵英文童谣区';
+      const body = document.getElementById('toolboxBody');
+      body.innerHTML = `
+        <p class="text-xs sm:text-sm text-slate-500 mb-4">休闲磨耳朵时间！点击播放轻快英文童谣，培养地道语感：</p>
+        <div class="flex flex-col gap-3">
+          ${NURSERY_SONGS.map(s => `
+            <div class="p-4 rounded-2xl bg-[#ECFDF5]/60 border-2 border-[#6EE7B7] flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-4xl">${s.emoji}</span>
+                <div>
+                  <div class="font-black text-base text-slate-800">${s.title}</div>
+                  <div class="text-xs text-emerald-700 font-bold">${s.cn}</div>
+                </div>
+              </div>
+              <button onclick="speakEn('${s.lyrics}', 0.85)" class="btn-bubbly px-4 py-2.5 rounded-2xl bg-[#FDE047] text-amber-950 font-black text-xs sm:text-sm shrink-0">
+                ▶️ 听童谣
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('toolboxModal').classList.remove('hidden');
+    }
+
+    function closeToolboxModal() {
+      document.getElementById('toolboxModal').classList.add('hidden');
+    }
+
+    // ==================== 10. 口语跟读练习（长句拆分 + 录音回放，PRD 3.2） ====================
+    function renderSpeakingModule() {
+      const item = SPEAKING_SENTENCES[state.speakingIdx];
+      document.getElementById('speakSceneEmoji').textContent = item.emoji;
+      document.getElementById('speakSentenceCn').textContent = item.cn;
+
+      // 渲染可单独点击的单词块
+      const chips = document.getElementById('speakWordChips');
+      chips.innerHTML = item.words.map(w => `
+        <button onclick="speakEn('${w.replace(/[!?.]/g, '')}')" class="btn-bubbly px-3.5 py-2 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-400 font-black text-lg sm:text-xl text-slate-800">
+          ${w}
+        </button>
+      `).join('');
+
+      document.getElementById('speakEncourageBox').classList.add('hidden');
+    }
+
+    function changeSpeakingSentence(delta) {
+      const len = SPEAKING_SENTENCES.length;
+      state.speakingIdx = (state.speakingIdx + delta + len) % len;
+      renderSpeakingModule();
+      playSpeakingModel();
+    }
+
+    function playSpeakingModel() {
+      const sentence = SPEAKING_SENTENCES[state.speakingIdx].words.join(' ');
+      speakEn(sentence);
+    }
+
+    async function toggleRecording() {
+      const btn = document.getElementById('recordActionBtn');
+      const btnText = document.getElementById('recordBtnText');
+      const btnIcon = document.getElementById('recordBtnIcon');
+      const waveBox = document.getElementById('recordingWaveBox');
+
+      if (!state.isRecording) {
+        // 开始录音（优先真实 MediaRecorder，无权限则优雅降级为模拟录音）
+        state.isRecording = true;
+        btn.classList.add('animate-pulse-ring', 'bg-rose-400', 'text-white');
+        btnIcon.textContent = '⏹️';
+        btnText.textContent = '点击结束录音';
+        waveBox.classList.remove('hidden');
+        document.getElementById('speakEncourageBox').classList.add('hidden');
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.audioChunks = [];
+          state.mediaRecorder = new MediaRecorder(stream);
+          state.mediaRecorder.ondataavailable = e => state.audioChunks.push(e.data);
+          state.mediaRecorder.onstop = () => {
+            const blob = new Blob(state.audioChunks, { type: 'audio/webm' });
+            state.recordedAudioUrl = URL.createObjectURL(blob);
+            stream.getTracks().forEach(t => t.stop());
+          };
+          state.mediaRecorder.start();
+        } catch (err) {
+          // 降级方案：无麦克风环境模拟录音状态
+          state.recordedAudioUrl = 'simulated';
+        }
+      } else {
+        // 停止录音并触发鼓励式反馈（V1.0 不做打分）
+        state.isRecording = false;
+        btn.classList.remove('animate-pulse-ring', 'bg-rose-400', 'text-white');
+        btnIcon.textContent = '🎤';
+        btnText.textContent = '2. 再读一遍';
+        waveBox.classList.add('hidden');
+
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          state.mediaRecorder.stop();
+        }
+
+        const playBtn = document.getElementById('playMyRecordBtn');
+        playBtn.disabled = false;
+        playBtn.className = 'btn-bubbly py-4 px-4 rounded-2xl bg-[#FEF9C3] border-2 border-[#FDE047] text-amber-950 font-black text-base flex items-center justify-center gap-2';
+
+        const praises = [
+          '太棒啦！声音真响亮，读得很清楚！',
+          '模仿得越来越像小播音员啦，继续加油！',
+          '勇敢开口最棒了！每一个词都很清晰~'
+        ];
+        const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+        document.getElementById('speakEncourageTitle').textContent = randomPraise;
+        document.getElementById('speakEncourageBox').classList.remove('hidden');
+        addStars(1);
+        leoSpeak(randomPraise);
+      }
+    }
+
+    function playUserRecording() {
+      if (state.recordedAudioUrl && state.recordedAudioUrl !== 'simulated') {
+        const audio = new Audio(state.recordedAudioUrl);
+        audio.play();
+      } else {
+        // 模拟回放演示
+        leoSpeak('正在回放你的跟读录音，听起来真棒！');
+        playSpeakingModel();
+      }
+    }
+
+    // ==================== 11. 生活情景对话（4步引导 + 句型替换，PRD 3.3） ====================
+    function selectScenario(idx) {
+      state.scenarioIdx = idx;
+      state.currentSwapWord = SCENARIOS[idx].defaultSwap;
+      state.dialogueStep = 1;
+
+      [0, 1].forEach(i => {
+        const btn = document.getElementById(`scenBtn-${i}`);
+        btn.className = i === idx
+          ? 'btn-bubbly px-4 py-2 rounded-2xl bg-[#6EE7B7] text-emerald-950 font-black text-sm'
+          : 'btn-bubbly px-4 py-2 rounded-2xl bg-slate-100 text-slate-600 font-black text-sm';
+      });
+      renderDialogueModule();
+    }
+
+    function setDialogueStep(step) {
+      state.dialogueStep = step;
+      const guides = {
+        1: '步骤 ①：点击「播放整段对话」，先听听小狮子 Leo 和你之间的趣味问答吧！',
+        2: '步骤 ②：点击每句旁边的 🔊 喇叭，跟着小狮子逐句大声朗读！',
+        3: '步骤 ③：角色扮演时间！小狮子说完第一句后，轮到你开口接话啦~',
+        4: '步骤 ④：点击下方魔法替换卡片，把句子里的动物或颜色换成你喜欢的词！'
+      };
+      document.getElementById('dialogueStepGuide').textContent = guides[step];
+
+      [1, 2, 3, 4].forEach(s => {
+        const el = document.getElementById(`dStep-${s}`);
+        el.className = s === step
+          ? 'px-3 py-1.5 rounded-xl bg-amber-300 text-amber-950 font-black'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500';
+      });
+    }
+
+    function renderDialogueModule() {
+      const scen = SCENARIOS[state.scenarioIdx];
+      const swap = state.currentSwapWord;
+      const container = document.getElementById('dialogueBubblesContainer');
+
+      container.innerHTML = scen.lines.map(line => {
+        const enText = line.isSwappable ? line.template(swap) : line.text;
+        const cnText = line.isSwappable ? line.cnTemplate(swap) : line.cn;
+        const isUser = line.speaker === 'user';
+
+        return `
+          <div class="flex items-end gap-3 ${isUser ? 'flex-row-reverse' : ''}">
+            <div class="w-12 h-12 rounded-2xl ${isUser ? 'bg-[#FEF9C3] border-2 border-[#FDE047]' : 'bg-white border-2 border-sky-200'} flex items-center justify-center text-3xl shrink-0">
+              ${line.avatar}
+            </div>
+            <div onclick="speakEn('${enText.replace(/'/g, "\\'")}')" class="cursor-pointer max-w-md rounded-3xl p-4 shadow-xs transition hover:scale-[1.01] ${isUser ? 'bg-[#FEF9C3] border-2 border-[#FDE047] rounded-br-none' : 'bg-white border-2 border-sky-100 rounded-bl-none'}">
+              <div class="flex items-center justify-between gap-4 mb-1">
+                <span class="text-xs font-bold ${isUser ? 'text-amber-700' : 'text-sky-600'}">${line.name}</span>
+                <span class="text-sm">🔊</span>
+              </div>
+              <p class="text-lg sm:text-xl font-black text-slate-800">${enText}</p>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${cnText}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 渲染关键词替换区
+      document.getElementById('corePatternText').textContent = `${scen.patternPrefix}${swap.en}${scen.patternSuffix}`;
+      const swapContainer = document.getElementById('swapOptionsContainer');
+      swapContainer.innerHTML = scen.swaps.map(item => `
+        <button onclick='applyKeywordSwap(${JSON.stringify(item)})' class="btn-bubbly px-4 py-2.5 rounded-2xl border-2 font-black text-sm flex items-center gap-2 ${item.en === swap.en ? 'bg-[#FDE047] border-amber-400 text-amber-950' : 'bg-[#FFFDF9] border-slate-200 text-slate-700'}">
+          <span class="text-xl">${item.emoji}</span>
+          <span>${item.en} (${item.cn})</span>
+        </button>
+      `).join('');
+    }
+
+    function applyKeywordSwap(swapObj) {
+      state.currentSwapWord = swapObj;
+      setDialogueStep(4);
+      renderDialogueModule();
+      const scen = SCENARIOS[state.scenarioIdx];
+      const newSentence = scen.lines[1].template(swapObj);
+      speakEn(newSentence);
+      leoSpeak(`魔法替换成功！快跟读新句子："${newSentence}"`);
+    }
+
+    function playFullDialogue() {
+      const scen = SCENARIOS[state.scenarioIdx];
+      const swap = state.currentSwapWord;
+      const fullText = scen.lines.map(l => l.isSwappable ? l.template(swap) : l.text).join(' ... ');
+      speakEn(fullText);
+    }
+
+    // ==================== 12. 家长端数据渲染与任务推送（PRD 第6章） ====================
+    function renderParentDashboard() {
+      // 渲染主题掌握度进度条
+      const barsContainer = document.getElementById('parentMasteryBars');
+      barsContainer.innerHTML = TOPICS_DATA.map(t => `
+        <div>
+          <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+            <span class="text-slate-700">${t.icon} ${t.name}</span>
+            <span class="text-emerald-700">${t.mastery}% 掌握</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-[#6EE7B7] to-emerald-400 rounded-full transition-all" style="width: ${t.mastery}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // 渲染可勾选薄弱词清单
+      const weakContainer = document.getElementById('parentWeakWordsChecklist');
+      if (state.wrongWords.length === 0) {
+        weakContainer.innerHTML = `<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">🎉 太棒了！当前暂无待复习错词</span>`;
+      } else {
+        weakContainer.innerHTML = state.wrongWords.map(w => `
+          <label class="cursor-pointer px-3 py-2 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-2 text-xs sm:text-sm font-bold text-rose-900">
+            <input type="checkbox" checked value="${w.en}" class="accent-rose-500 w-4 h-4 weak-word-checkbox" />
+            <span>${w.emoji} ${w.en} (${w.cn})</span>
+          </label>
+        `).join('');
+      }
+    }
+
+    function pushTaskToStudent() {
+      const topicId = document.getElementById('parentTopicSelect').value;
+      const topic = TOPICS_DATA.find(t => t.id === topicId) || TOPICS_DATA[0];
+      const checkedBoxes = Array.from(document.querySelectorAll('.weak-word-checkbox:checked')).map(cb => cb.value);
+
+      const wordHint = checkedBoxes.length > 0 ? `并重点复习错词：${checkedBoxes.join('、')}` : '巩固核心发音';
+      document.getElementById('parentTaskText').textContent = `爸爸妈妈为你定制了「${topic.name}」复习任务，${wordHint}！`;
+      document.getElementById('parentTaskBanner').classList.remove('hidden');
+
+      state.currentTopicIdx = TOPICS_DATA.findIndex(t => t.id === topicId);
+      switchRole('student');
+      leoSpeak('收到爸爸妈妈发来的专属学习任务啦！点击上方蓝色卡片马上开始吧~');
+    }
+
+    function startParentAssignedReview() {
+      document.getElementById('parentTaskBanner').classList.add('hidden');
+      state.wordSubMode = 'game';
+      switchTab('words');
+    }
+
+    // ==================== 13. 页面初始化 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMap();
+      updateWrongWordBadges();
+      // 首次进入自动弹出轻量化定级小测试（对齐 PRD 2.1）
+      setTimeout(() => {
+        openPlacementModal();
+      }, 450);
+    });
+  </script>
+</body>
+</html>
